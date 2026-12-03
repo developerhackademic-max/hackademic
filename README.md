@@ -64,6 +64,9 @@ Import this repository with the **repository root** as the Vercel project root. 
 - `FIREBASE_WEB_API_KEY`, `FIREBASE_AUTH_DOMAIN`, and `FIREBASE_WEB_APP_ID` — public Firebase Web App configuration used by client Authentication.
 - `FIREBASE_SERVICE_ACCOUNT_JSON` — service-account JSON for the server-side Firebase Admin SDK; grant only required Auth and Firestore permissions.
 - `PUBLIC_APP_ORIGIN` — the canonical HTTPS origin used for reset links; do not derive this from request headers.
+- `RESEND_API_KEY` — server-only Resend API key used to deliver enquiry verification codes.
+- `LEAD_OTP_SECRET` — server-only random secret of at least 32 characters used to protect verification codes and rate-limit identifiers.
+- `LEAD_OTP_FROM` — optional verified sender, defaulting to `Hackademic <info@hackademic.in>`. Verify the sending domain with Resend before enabling production email.
 - `NODE_ENV=production` — enables secure session cookies.
 - `GOOGLE_DRIVE_OWNER_EMAIL`, `GOOGLE_DRIVE_CLIENT_ID`, `GOOGLE_DRIVE_CLIENT_SECRET`, and `GOOGLE_DRIVE_REFRESH_TOKEN` — server-only credentials for the admin-owned Google Drive account. Authorize only the `drive.file` scope.
 - `GOOGLE_PICKER_API_KEY` and `GOOGLE_CLOUD_PROJECT_NUMBER` — Picker configuration; restrict the API key to the approved site origin.

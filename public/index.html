@@ -11,7 +11,7 @@
 <meta property="og:title" content="Cybersecurity Course in Dehradun | HACKADEMIC PVT LTD">
 <meta property="og:description" content="Practical cybersecurity training, projects and career support in Dehradun from Hackademic.">
 <meta property="og:type" content="website">
-<meta property="og:site_name" content="HACKADEMIC PVT LTD">
+<meta property="og:site_name" content="HACKADEMIC | Learn. Build. Innovate. Grow">
 <meta property="og:url" content="https://www.hackademic.in/">
 <meta property="og:image" content="https://www.hackademic.in/assets/hackademic-full-logo.png">
 <meta name="twitter:card" content="summary_large_image">
@@ -22,7 +22,7 @@
 {"@context":"https://schema.org","@type":"EducationalOrganization","@id":"https://www.hackademic.in/#organization","name":"HACKADEMIC PVT LTD","url":"https://www.hackademic.in/","logo":"https://www.hackademic.in/assets/hackademic-full-logo.png","telephone":"+91 6396111576","email":"info@hackademic.in","address":{"@type":"PostalAddress","streetAddress":"C-64, Nehru Colony","addressLocality":"Dehradun","addressRegion":"Uttarakhand","postalCode":"248001","addressCountry":"IN"},"areaServed":{"@type":"City","name":"Dehradun"}}
 </script>
 <script type="application/ld+json">
-{"@context":"https://schema.org","@type":"WebSite","name":"HACKADEMIC PVT LTD","url":"https://www.hackademic.in/"}
+{"@context":"https://schema.org","@type":"WebSite","name":"HACKADEMIC | Learn. Build. Innovate. Grow","alternateName":"HACKADEMIC","url":"https://www.hackademic.in/"}
 </script>
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://www.hackademic.in/"},{"@type":"ListItem","position":2,"name":"Cybersecurity Course in Dehradun","item":"https://www.hackademic.in/"}]}
@@ -589,7 +589,7 @@ html{scroll-padding-top:90px}body{max-width:none}.container{max-width:1240px}
 <h2>Ready to start your <em>tech journey?</em></h2>
 <p>Tell us about your learning goals or IT project. Your email app will open with a ready-to-send enquiry.</p>
 </div>
-<form aria-label="Course or services enquiry" class="cta-form" id="enquiry-form"><label class="sr-only" for="enquiry-name">Full name</label><input id="enquiry-name" name="name" placeholder="Full name" required="" type="text"/><label class="sr-only" for="enquiry-email">Email address</label><input id="enquiry-email" name="email" placeholder="Email address" required="" type="email"/><label class="sr-only" for="enquiry-interest">I am interested in</label><select id="enquiry-interest" name="interest" required=""><option value="">I am interested in...</option><option value="Master in Graphic Designing">Master in Graphic Designing</option><option value="Master Program in Web Development">Master Program in Web Development</option><option value="Cisco Certified Network Associate (CCNA) Training Program">Cisco Certified Network Associate (CCNA) Training Program</option><option value="Threat Intelligence Training Program">Threat Intelligence Training Program</option><option value="Master Program in Cyber Security">Master Program in Cyber Security</option><option value="Government Training">Government Training</option><option value="Security Auditing">Security Auditing</option><option value="Graphic Designing and UI/UX">Graphic Designing and UI/UX</option><option value="Digital Marketing Services">Digital Marketing Services</option><option value="Other Enquiry">Other Enquiry</option></select><button class="btn btn-primary" type="submit">Prepare Enquiry →</button><p aria-live="polite" class="form-status" id="form-status" role="status"></p></form>
+<form aria-label="Course or services enquiry" class="cta-form" id="enquiry-form" data-lead-verification><label class="sr-only" for="enquiry-name">Full name</label><input id="enquiry-name" name="name" placeholder="Full name" required="" type="text"/><label class="sr-only" for="enquiry-email">Email address</label><input id="enquiry-email" name="email" placeholder="Email address" required="" type="email"/><label class="sr-only" for="enquiry-interest">I am interested in</label><select id="enquiry-interest" name="interest" required=""><option value="">I am interested in...</option><option value="Master in Graphic Designing">Master in Graphic Designing</option><option value="Master Program in Web Development">Master Program in Web Development</option><option value="Cisco Certified Network Associate (CCNA) Training Program">Cisco Certified Network Associate (CCNA) Training Program</option><option value="Threat Intelligence Training Program">Threat Intelligence Training Program</option><option value="Master Program in Cyber Security">Master Program in Cyber Security</option><option value="Government Training">Government Training</option><option value="Security Auditing">Security Auditing</option><option value="Graphic Designing and UI/UX">Graphic Designing and UI/UX</option><option value="Digital Marketing Services">Digital Marketing Services</option><option value="Other Enquiry">Other Enquiry</option></select><button class="btn btn-primary" type="submit">Prepare Enquiry →</button><p aria-live="polite" class="form-status" id="form-status" role="status"></p></form>
 </div></div></section>
 <!-- FOOTER -->
 
@@ -701,5 +701,5 @@ html{scroll-padding-top:90px}body{max-width:none}.container{max-width:1240px}
  const form=document.getElementById('enquiry-form');
  form?.addEventListener('submit',function(e){e.preventDefault();const d=new FormData(form);const name=String(d.get('name')||'').trim(),email=String(d.get('email')||'').trim(),interest=String(d.get('interest')||'');if(!name||!email||!interest){form.reportValidity();return;}const subject='Hackademic enquiry: '+interest;const body='Hello Hackademic Team,\n\nI would like to enquire about '+interest+'.\n\nName: '+name+'\nEmail: '+email+'\n\nPlease contact me with further details.\n';document.getElementById('form-status').textContent='Your email app will open with the enquiry. Please check the recipient address and send it.';location.href='mailto:?subject='+encodeURIComponent(subject)+'&body='+encodeURIComponent(body);});
  document.querySelectorAll('.course-more').forEach(function(button){button.addEventListener('click',function(){const details=document.getElementById(button.getAttribute('aria-controls'));const expanded=button.getAttribute('aria-expanded')==='true';button.setAttribute('aria-expanded',String(!expanded));button.textContent=expanded?'View More':'View Less';details.hidden=expanded;});});
-})();</script><script defer src="/public-api.js"></script></body>
+})();</script><script defer src="/lead-verification.js"></script><script defer src="/public-api.js"></script></body>
 </html>

@@ -55,7 +55,8 @@ test('Firebase-backed website APIs work with Auth and Firestore emulators', {
   const base = `http://127.0.0.1:${server.address().port}`;
   const driveEnvNames = [
     'GOOGLE_DRIVE_OWNER_EMAIL', 'GOOGLE_DRIVE_CLIENT_ID', 'GOOGLE_DRIVE_CLIENT_SECRET',
-    'GOOGLE_DRIVE_REFRESH_TOKEN', 'GOOGLE_PICKER_API_KEY', 'GOOGLE_CLOUD_PROJECT_NUMBER'
+    'GOOGLE_DRIVE_REFRESH_TOKEN', 'GOOGLE_PICKER_API_KEY', 'GOOGLE_CLOUD_PROJECT_NUMBER',
+    'RESEND_API_KEY', 'LEAD_OTP_SECRET', 'LEAD_OTP_FROM'
   ];
   const priorDriveEnv = Object.fromEntries(driveEnvNames.map(name => [name, process.env[name]]));
   for (const [name, value] of Object.entries({
@@ -64,14 +65,25 @@ test('Firebase-backed website APIs work with Auth and Firestore emulators', {
     GOOGLE_DRIVE_CLIENT_SECRET: 'emulator-client-secret',
     GOOGLE_DRIVE_REFRESH_TOKEN: 'emulator-refresh-token',
     GOOGLE_PICKER_API_KEY: 'emulator-picker-key',
-    GOOGLE_CLOUD_PROJECT_NUMBER: '123456789'
+    GOOGLE_CLOUD_PROJECT_NUMBER: '123456789',
+    RESEND_API_KEY: 'emulator-resend-key',
+    LEAD_OTP_SECRET: 'emulator-test-secret-with-more-than-thirty-two-characters',
+    LEAD_OTP_FROM: 'Hackademic <test@example.test>'
   })) process.env[name] = value;
   const originalFetch = global.fetch;
   const originalAuthGetUser = auth.getUser;
   const folderId = 'mock-course-folder-123';
   const videoId = 'mock-video-file-123';
+  let leadOtpCode = '';
   global.fetch = async (input, options = {}) => {
     const url = new URL(input instanceof Request ? input.url : input);
+    if (url.hostname === 'api.resend.com' && url.pathname === '/emails') {
+      const email = JSON.parse(options.body);
+      leadOtpCode = email.text.match(/\b\d{6}\b/)[0];
+      return new Response(JSON.stringify({ id: 'mock-email-id' }), {
+        status: 200, headers: { 'Content-Type': 'application/json' }
+      });
+    }
     if (url.hostname === 'oauth2.googleapis.com') {
       return new Response(JSON.stringify({
         access_token: 'mock-short-lived-token',
@@ -197,9 +209,17 @@ test('Firebase-backed website APIs work with Auth and Firestore emulators', {
     const unauthorized = await json('/api/manage/users', { headers: student.headers });
     assert.equal(unauthorized.response.status, 403);
 
-    const lead = await json('/api/leads', postBody({
+    const leadPayload = {
       name: 'Emulator enquiry', email: `emulator-lead-${runId}@example.test`,
       interest: 'Training', message: 'Firestore persistence test'
+    };
+    const otp = await json('/api/leads/otp', postBody({ email: leadPayload.email }));
+    assert.equal(otp.response.status, 202);
+    assert.match(leadOtpCode, /^\d{6}$/);
+    const lead = await json('/api/leads', postBody({
+      ...leadPayload,
+      verification_id: otp.data.verification_id,
+      verification_code: leadOtpCode
     }));
     assert.equal(lead.response.status, 201);
     const savedLead = await firestore.collection('leads').where('email', '==', `emulator-lead-${runId}@example.test`).get();
@@ -207,10 +227,18 @@ test('Firebase-backed website APIs work with Auth and Firestore emulators', {
     const leadList = await json('/api/manage/leads', { headers: manager.headers });
     assert.ok(leadList.data.items.some(item => item.email === `emulator-lead-${runId}@example.test`));
 
-    const quotation = await json('/api/quotations', postBody({
+    const quotationPayload = {
       companyName: 'Emulator Co', name: 'Test Contact', designation: 'Director',
       email: `quotation-${runId}@example.test`, phone: '6396111576',
       service: 'Security Audit & Assessment', projectDescription: 'Request a security assessment.'
+    };
+    const quotationOtp = await json('/api/leads/otp', postBody({ email: quotationPayload.email }));
+    assert.equal(quotationOtp.response.status, 202);
+    assert.match(leadOtpCode, /^\d{6}$/);
+    const quotation = await json('/api/quotations', postBody({
+      ...quotationPayload,
+      verification_id: quotationOtp.data.verification_id,
+      verification_code: leadOtpCode
     }));
     assert.equal(quotation.response.status, 201);
 
@@ -369,6 +397,9 @@ test('Firebase-backed website APIs work with Auth and Firestore emulators', {
       joined_at: '2026-01-10', password: 'EmployeePassword!2026'
     }));
     assert.equal(employeeCreated.response.status, 201);
+    const employees = await json('/api/manage/employees', { headers: admin.headers });
+    const listedEmployee = employees.data.items.find(item => item.id === employeeCreated.data.id);
+    assert.equal(listedEmployee.login_status, 'enabled');
     const employeeAccount = await login(employeeEmail, 'EmployeePassword!2026');
     const deniedTaskList = await json('/api/manage/tasks', { headers: manager.headers });
     assert.equal(deniedTaskList.response.status, 403);

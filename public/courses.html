@@ -119,7 +119,7 @@
         <h2>Take the first step toward your <span class="grad" style="-webkit-text-fill-color:var(--blue)">career</span></h2>
         <p>Share your details and our counsellor will help you choose the right course.</p>
       </div>
-      <form class="inquiry-form" id="course-enquiry-form">
+      <form class="inquiry-form" id="course-enquiry-form" data-lead-verification>
         <label class="sr-only" for="course-name">Full name</label>
         <input id="course-name" name="name" type="text" placeholder="Full name" autocomplete="name" required>
         <label class="sr-only" for="course-email">Email address</label>
@@ -238,5 +238,6 @@ const tabs=[...document.querySelectorAll('.tab')];
 const sections=tabs.map(a=>document.querySelector(a.getAttribute('href'))).filter(Boolean);
 addEventListener('scroll',()=>{let current=sections[0]?.id;for(const section of sections)if(section.getBoundingClientRect().top<180)current=section.id;tabs.forEach(a=>a.classList.toggle('active',a.getAttribute('href')===`#${current}`))},{passive:true});
 </script>
+<script defer src="/lead-verification.js"></script>
 </body>
 </html>

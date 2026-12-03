@@ -83,7 +83,7 @@ input:focus,select:focus,textarea:focus{outline:3px solid rgba(20,183,247,.2);bo
 <section class="form-card" aria-labelledby="form-title">
 <h2 id="form-title">Course enrollment request</h2>
 <p>All fields marked required must be completed.</p>
-<form id="enroll-form">
+<form id="enroll-form" data-lead-verification>
 <label for="enroll-name">Full name
 <input id="enroll-name" name="name" type="text" autocomplete="name" maxlength="100" required>
 </label>
@@ -202,5 +202,6 @@ form.addEventListener('submit',async event=>{
   }
 });
 </script>
+<script defer src="/lead-verification.js"></script>
 </body>
 </html>

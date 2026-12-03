@@ -144,7 +144,7 @@ h1,h2,h3{font-family:var(--head);letter-spacing:-.025em}
 
   <section class="form-section" aria-labelledby="requirements-heading">
     <div class="container">
-      <form class="quotation-form" id="quotation-form" action="/quotation.html" method="post">
+      <form class="quotation-form" id="quotation-form" action="/quotation.html" method="post" data-lead-verification data-lead-endpoint="/api/quotations">
         <div class="form-heading">
           <h2 id="requirements-heading">Fill Your Requirements</h2>
           <p>All fields marked with * are required</p>
@@ -281,6 +281,7 @@ h1,h2,h3{font-family:var(--head);letter-spacing:-.025em}
     <div class="site-footer__bottom"><span>© 2026 HACKADEMIC. All rights reserved.</span><a href="#top">Back to top ↑</a></div>
   </div>
 </footer>
+<script src="/lead-verification.js" defer></script>
 <script src="/quotation.js" defer></script>
 </body>
 </html>

@@ -285,7 +285,7 @@ html.reveal-ready .rv:not(.in){opacity:0;transform:scale(.94) translateY(30px);f
 <section class="inquiry" id="inquire" aria-labelledby="inquiry-heading"><div class="wrap">
 <h2 id="inquiry-heading">Enquire about the program</h2>
 <p>Share your details to enroll or request the course brochure, and our team will contact you.</p>
-<form id="courseInquiry">
+<form id="courseInquiry" data-lead-verification>
 <label class="sr-only" for="inquiry-name">Full name</label><input id="inquiry-name" name="name" type="text" placeholder="Full name" autocomplete="name" required>
 <label class="sr-only" for="inquiry-email">Email address</label><input id="inquiry-email" name="email" type="email" placeholder="Email address" autocomplete="email" required>
 <label class="sr-only" for="inquiry-phone">Phone number</label><input id="inquiry-phone" name="phone" type="tel" inputmode="numeric" maxlength="10" placeholder="10-digit phone number" autocomplete="tel-national" required>
@@ -428,5 +428,6 @@ inquiry.addEventListener('submit',async event=>{
   }
 });
 </script>
+<script defer src="/lead-verification.js"></script>
 </body>
 </html>

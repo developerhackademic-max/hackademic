@@ -245,7 +245,7 @@
           <span class="eyebrow"><i aria-hidden="true"></i> Reach out</span>
           <h2 id="message-heading">Send us a message</h2>
           <p>Fill in the form and our team will get back to you.</p>
-          <form id="contact-form" novalidate>
+          <form id="contact-form" data-lead-verification novalidate>
             <div class="honeypot" aria-hidden="true"><label for="website">Leave this field empty</label><input id="website" name="website" type="text" tabindex="-1" autocomplete="off"></div>
             <div class="form-row">
               <div class="field" data-field="name">
@@ -499,5 +499,6 @@
       });
     })();
   </script>
+<script defer src="/lead-verification.js"></script>
 </body>
 </html>

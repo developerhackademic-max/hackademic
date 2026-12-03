@@ -902,7 +902,7 @@ footer .logo b{color:#fff}
     <h2>Let's talk about your <em>next project</em></h2>
     <p>Tell us what you need and our team will follow up to discuss scope, timing, and next steps.</p>
   </div>
-  <form class="cta-form" id="enquiry-form" aria-label="Project enquiry">
+  <form class="cta-form" id="enquiry-form" aria-label="Project enquiry" data-lead-verification>
     <input name="name" type="text" placeholder="Full name" aria-label="Full name" required>
     <input name="email" type="email" placeholder="Email address" aria-label="Email address" required>
     <select name="interest" aria-label="I am interested in" required><option value="">I'm interested in...</option><option>Government Training</option><option>Web Development</option><option>Graphic Design &amp; UI/UX</option><option>Digital Marketing</option><option>Security Auditing</option></select>
@@ -1015,6 +1015,7 @@ footer .logo b{color:#fff}
   if(menu&&nav){menu.addEventListener('click',()=>{const open=nav.classList.toggle('open');menu.setAttribute('aria-expanded',String(open));menu.setAttribute('aria-label',open?'Close navigation menu':'Open navigation menu');menu.textContent=open?'✕':'☰'});nav.querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>{nav.classList.remove('open');menu.setAttribute('aria-expanded','false');menu.textContent='☰'}));}
 })();
 </script>
+<script defer src="/lead-verification.js"></script>
 <script src="/public-api.js"></script>
 <script src="/services.js"></script>
 </body>

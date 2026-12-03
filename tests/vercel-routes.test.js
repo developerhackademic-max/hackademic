@@ -25,6 +25,21 @@ test('cyber security course keyword appears only in homepage and courses footers
   }
 });
 
+test('public lead forms load mandatory email verification', () => {
+  const publicDir = path.join(__dirname, '..', 'public');
+  const formPages = [
+    'index.html', 'services.html', 'courses.html', 'contact.html', 'enroll.html',
+    'course-ccna.html', 'course-cyber-security.html', 'course-graphic-design.html',
+    'course-threat-intelligence.html', 'course-web-development.html', 'quotation.html'
+  ];
+
+  for (const filename of formPages) {
+    const html = fs.readFileSync(path.join(publicDir, filename), 'utf8');
+    assert.match(html, /data-lead-verification/, `${filename} marks its lead form`);
+    assert.match(html, /src="\/lead-verification\.js"/, `${filename} loads email verification`);
+  }
+});
+
 test('legacy About URL redirects to the canonical page', () => {
   const config = JSON.parse(fs.readFileSync(require.resolve('../vercel.json'), 'utf8'));
   assert.ok(config.redirects.some(redirect =>
@@ -89,8 +104,8 @@ test('health and static pages work without Firebase Admin credentials', async ()
     await page({ method: 'GET', url: '/api/page?path=index.html' }, html);
     assert.equal(html.statusCode, 200);
     assert.match(html.body, /<html/i);
-    assert.match(html.body, /<meta property="og:site_name" content="HACKADEMIC PVT LTD">/);
-    assert.match(html.body, /"@type":"WebSite","name":"HACKADEMIC PVT LTD"/);
+    assert.match(html.body, /<meta property="og:site_name" content="HACKADEMIC \| Learn\. Build\. Innovate\. Grow">/);
+    assert.match(html.body, /"@type":"WebSite","name":"HACKADEMIC \| Learn\. Build\. Innovate\. Grow","alternateName":"HACKADEMIC"/);
 
     const portal = responseRecorder();
     await page({ method: 'GET', url: '/api/page?path=portal.html' }, portal);
