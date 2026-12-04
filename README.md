@@ -36,7 +36,9 @@ Requires Node.js 22.13+ and Java 21+ for Firebase emulators.
 
 Open `http://127.0.0.1:3000/`, `/portal.html`, `/careers.html`, or `/certificate.html`. The local server reads `.env` if present. Emulator data is separate from production and may be reset at any time.
 
-The importer reads `data/hackademic-before-firebase-20261124.db` in read-only mode, writes SQLite tables as Firestore collections, and preserves their IDs. Legacy `sessions` are excluded. Existing Node scrypt hashes are incompatible with Firebase Authentication, so imported accounts have no password until the user completes password reset. Password hashes and salts are stripped from Firestore user records. No production Firebase project is targeted by the migration or test scripts.
+The importer reads `data/hackademic-before-firebase-20261124.db` in read-only mode, writes SQLite tables as Firestore collections, and preserves their IDs. Legacy `sessions` are excluded. In the local demo emulator only, the first sign-in verifies a legacy Node scrypt hash against that read-only backup and sets the same password on the matching Firebase Auth emulator account. Later sign-ins use Firebase Authentication normally. Password hashes and salts are stripped from Firestore user records. No production Firebase project is targeted by the migration or test scripts.
+
+After importing, open `/portal.html` and sign in with the account's existing password. This compatibility path is disabled outside the local Auth and Firestore emulators.
 
 ## Tests
 

@@ -11,7 +11,7 @@ import {
   unlink
 } from 'https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js';
 
-let authPromise;
+let authPromise, localAuthEmulator = false;
 
 async function clientAuth() {
   if (!authPromise) {
@@ -26,6 +26,8 @@ async function clientAuth() {
         appId: config.appId
       }));
       if (config.authEmulatorUrl) {
+        const emulatorHost = new URL(config.authEmulatorUrl).hostname;
+        localAuthEmulator = emulatorHost === 'localhost' || emulatorHost === '127.0.0.1';
         connectAuthEmulator(auth, config.authEmulatorUrl, { disableWarnings: true });
       }
       return auth;
@@ -63,7 +65,25 @@ export const portalAuth = {
 
   async signIn(email, password) {
     const auth = await clientAuth();
-    const credential = await signInWithEmailAndPassword(auth, email, password);
+    let credential;
+    try {
+      credential = await signInWithEmailAndPassword(auth, email, password);
+    } catch (error) {
+      const credentialErrors = new Set([
+        'auth/invalid-credential', 'auth/invalid-login-credentials', 'auth/wrong-password', 'auth/user-not-found'
+      ]);
+      if (!localAuthEmulator || !credentialErrors.has(error.code)) throw error;
+      const response = await fetch('/api/auth/legacy-password', {
+        method: 'POST',
+        credentials: 'same-origin',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email, password })
+      });
+      const result = await response.json();
+      if (response.status === 401) throw error;
+      if (!response.ok) throw new Error(result.error || 'Could not verify the local legacy password');
+      credential = await signInWithEmailAndPassword(auth, email, password);
+    }
     try {
       return await createPortalSession(credential.user);
     } catch (error) {

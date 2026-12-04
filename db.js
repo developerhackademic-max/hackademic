@@ -3,6 +3,7 @@ const { DatabaseSync } = require('node:sqlite');
 const crypto = require('node:crypto');
 const fs = require('node:fs');
 const path = require('node:path');
+const { verifyPassword } = require('./lib/legacy-password');
 const dbFile = process.env.DB_PATH || path.join(__dirname, 'data', 'hackademic.db');
 fs.mkdirSync(path.dirname(dbFile),{recursive:true});
 const db = new DatabaseSync(dbFile);
@@ -12,7 +13,6 @@ const one=(sql,...args)=>db.prepare(sql).get(...args);
 const all=(sql,...args)=>db.prepare(sql).all(...args);
 const run=(sql,...args)=>db.prepare(sql).run(...args);
 function createPassword(password){const salt=crypto.randomBytes(16).toString('hex'); const hash=crypto.scryptSync(password,salt,64).toString('hex'); return {salt,hash};}
-function verifyPassword(password,salt,hash){if(!salt||!hash)return false;const got=crypto.scryptSync(password,salt,64);const stored=Buffer.from(hash,'hex');return got.length===stored.length&&crypto.timingSafeEqual(got,stored);}
 function addUser(name,email,password,role='student') {const {salt,hash}=createPassword(password); const r=run('INSERT INTO users (name,email,password_hash,password_salt,role,created_at) VALUES (?,?,?,?,?,?)', name,email.toLowerCase(),hash,salt,role,now());return Number(r.lastInsertRowid);}
 function migrateEmployeeRole(){const schema=one("SELECT sql FROM sqlite_master WHERE type='table' AND name='users'")?.sql||'';if(schema.includes("'employee'"))return;db.exec('PRAGMA foreign_keys=OFF');try{db.exec(`BEGIN IMMEDIATE;
 CREATE TABLE users_new (id INTEGER PRIMARY KEY AUTOINCREMENT,name TEXT NOT NULL,email TEXT NOT NULL UNIQUE,password_hash TEXT NOT NULL,password_salt TEXT NOT NULL,role TEXT NOT NULL CHECK(role IN ('admin','hr','instructor','student','employee')),phone TEXT NOT NULL DEFAULT '',active INTEGER NOT NULL DEFAULT 1,created_at TEXT NOT NULL);
