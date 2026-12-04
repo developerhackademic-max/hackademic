@@ -2,7 +2,57 @@
 
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { findUserSnapshot } = require('../lib/firebase-runtime');
+const { findUserSnapshot, signIn } = require('../lib/firebase-runtime');
+
+test('employee sign-in refuses non-employee profiles before creating a session', async t => {
+  const originalKey = process.env.FIREBASE_WEB_API_KEY;
+  const originalFetch = global.fetch;
+  t.after(() => {
+    if (originalKey === undefined) delete process.env.FIREBASE_WEB_API_KEY;
+    else process.env.FIREBASE_WEB_API_KEY = originalKey;
+    global.fetch = originalFetch;
+  });
+  process.env.FIREBASE_WEB_API_KEY = 'test-api-key';
+  global.fetch = async () => new Response(JSON.stringify({ idToken: 'test-id-token' }), {
+    status: 200,
+    headers: { 'Content-Type': 'application/json' }
+  });
+
+  let sessionCreated = false;
+  const auth = {
+    verifyIdToken: async () => ({ uid: 'user-uid', legacyUserId: 12 }),
+    createSessionCookie: async () => { sessionCreated = true; return 'session-cookie'; }
+  };
+  const firestore = {
+    collection(name) {
+      assert.equal(name, 'users');
+      return {
+        doc(id) {
+          assert.equal(id, '12');
+          return {
+            get: async () => ({
+              exists: true,
+              id: '12',
+              data: () => ({
+                id: 12, auth_uid: 'user-uid', active: true,
+                email: 'admin@example.test', name: 'Admin', role: 'admin'
+              })
+            })
+          };
+        }
+      };
+    }
+  };
+
+  await assert.rejects(
+    signIn({ headers: {} }, {}, auth, firestore, {
+      email: 'admin@example.test',
+      password: 'a-valid-password'
+    }, 'employee'),
+    { status: 401, message: 'Invalid employee ID or password' }
+  );
+  assert.equal(sessionCreated, false);
+});
 
 test('profile lookup falls back to auth UID when the legacy ID claim points elsewhere', async () => {
   const claimedProfile = {

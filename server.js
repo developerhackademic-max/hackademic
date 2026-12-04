@@ -50,7 +50,11 @@ function staticFile(request, response) {
     response.end('Bad URL');
     return;
   }
-  const relativePath = pathname === '/' ? 'index.html' : pathname.slice(1);
+  const host = String(request.headers.host || '').split(':')[0].toLowerCase();
+  const employeeHost = host === 'emp.hackademic.in' || host === 'emp.localhost';
+  const relativePath = pathname === '/'
+    ? (employeeHost ? 'employee.html' : 'index.html')
+    : pathname.slice(1);
   const filename = path.resolve(publicRoot, relativePath);
   if (!filename.startsWith(publicRoot + path.sep)) {
     response.writeHead(403);

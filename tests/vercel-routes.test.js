@@ -6,6 +6,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const api = require('../api/[...path].js');
 const page = require('../api/page.js');
+const routeHtmlThroughSeo = require('../proxy');
 
 test('cyber security course keyword appears only in homepage and courses footers', () => {
   const publicDir = path.join(__dirname, '..', 'public');
@@ -56,6 +57,14 @@ test('legacy course application URLs redirect to the courses page', () => {
     redirect.destination === '/courses.html' &&
     redirect.permanent === true
   ));
+});
+
+test('employee subdomain root rewrites to the employee workspace', () => {
+  const response = routeHtmlThroughSeo(new Request('https://emp.hackademic.in/'));
+  assert.equal(
+    response.headers.get('x-middleware-rewrite'),
+    'https://emp.hackademic.in/api/page?path=employee.html'
+  );
 });
 
 function responseRecorder() {

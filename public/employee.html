@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Employee Workspace | Hackademic</title>
+<meta name="description" content="Sign in to your Hackademic employee workspace to view and update assigned tasks.">
+<link rel="canonical" href="https://emp.hackademic.in/">
+<link rel="icon" href="/assets/hackademic-mark.png" type="image/png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Sora:wght@500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/employee.css">
+</head>
+<body>
+<main class="auth-view" id="loginView">
+ <section class="auth-card" aria-labelledby="loginTitle">
+  <a class="brand" href="https://www.hackademic.in/" aria-label="Hackademic home"><img src="/assets/hackademic-full-logo.png" alt="Hackademic Private Limited" width="330" height="54"></a>
+  <span class="eyebrow">EMPLOYEE WORKSPACE</span>
+  <h1 id="loginTitle">Welcome to your workspace.</h1>
+  <p class="auth-intro">Sign in with the employee ID and password provided by your administrator.</p>
+  <form id="loginForm">
+   <label for="employeeId">Employee ID<input id="employeeId" name="employee_id" autocomplete="username" placeholder="EMP-123" required></label>
+   <label for="employeePassword">Password<input id="employeePassword" name="password" type="password" autocomplete="current-password" required></label>
+   <p class="form-message" id="loginMessage" role="alert" hidden></p>
+   <button class="button button-primary" type="submit">Sign in <span aria-hidden="true">→</span></button>
+  </form>
+  <p class="auth-note">Need access? Ask your administrator for your employee ID and initial password.</p>
+ </section>
+ <aside class="auth-aside" aria-label="Employee workspace information">
+  <div class="auth-orbit" aria-hidden="true"><span>H</span></div>
+  <p class="eyebrow">HACKADEMIC TEAM</p>
+  <h2>Your priorities,<br>all in one place.</h2>
+  <p>See what’s assigned, keep work moving, and stay on top of deadlines.</p>
+ </aside>
+</main>
+
+<div class="employee-app" id="app" hidden>
+ <aside class="rail" id="rail">
+  <a class="brand" href="https://www.hackademic.in/" aria-label="Hackademic home"><img src="/assets/hackademic-logo.png" alt="Hackademic" width="180" height="54"></a>
+  <div class="identity">
+   <div class="avatar" id="sideAvatar" aria-hidden="true">H</div>
+   <div class="identity-copy"><strong id="sideName"></strong><span id="sideDesignation"></span></div>
+  </div>
+  <nav class="rail-nav" aria-label="Employee workspace">
+   <button type="button" data-view="overview" aria-current="page"><span class="nav-icon" aria-hidden="true">▦</span>Overview</button>
+   <button type="button" data-view="tasks"><span class="nav-icon" aria-hidden="true">✓</span>My tasks<span class="nav-count" id="openTaskCount"></span></button>
+  </nav>
+  <div class="rail-bottom">
+   <div class="employee-code"><span class="eyebrow">EMPLOYEE ID</span><strong id="employeeCode"></strong></div>
+   <button class="button button-quiet" id="signOut" type="button">Sign out <span aria-hidden="true">↗</span></button>
+  </div>
+ </aside>
+ <div class="workspace-main">
+  <header class="topbar">
+   <button class="menu-toggle" id="menuToggle" type="button" aria-label="Toggle navigation" aria-expanded="false">☰</button>
+   <div><span class="eyebrow">EMPLOYEE WORKSPACE</span><h1 id="pageTitle">Overview</h1></div>
+   <div class="topbar-user"><span class="status-dot" aria-hidden="true"></span><span id="topName"></span></div>
+  </header>
+  <main class="content" id="pageContent">
+   <section data-page="overview">
+    <div class="welcome">
+     <div><span class="eyebrow">YOUR WORKSPACE</span><h2 id="welcomeTitle">Welcome back</h2><p id="welcomeSubtitle">Here’s a clear view of your assigned work.</p></div>
+     <button class="button button-light" type="button" data-open-tasks>View my tasks <span aria-hidden="true">→</span></button>
+    </div>
+    <div class="stats" aria-label="Task summary">
+     <article class="stat"><span class="eyebrow">Assigned</span><strong id="statAssigned">0</strong><span>all tasks</span></article>
+     <article class="stat"><span class="eyebrow">In progress</span><strong id="statInProgress">0</strong><span>currently active</span></article>
+     <article class="stat"><span class="eyebrow">Due soon</span><strong id="statDueSoon">0</strong><span>within 3 days</span></article>
+     <article class="stat"><span class="eyebrow">Completed</span><strong id="statCompleted">0</strong><span>work finished</span></article>
+    </div>
+    <div class="overview-grid">
+     <section class="panel">
+      <div class="panel-heading"><div><span class="eyebrow">NEXT UP</span><h2>Upcoming tasks</h2></div><button class="text-button" type="button" data-open-tasks>See all</button></div>
+      <div class="upcoming-list" id="upcomingTasks"></div>
+     </section>
+     <section class="panel">
+      <div class="panel-heading"><div><span class="eyebrow">YOUR DETAILS</span><h2>Employee profile</h2></div></div>
+      <dl class="profile-list" id="profileDetails"></dl>
+     </section>
+    </div>
+   </section>
+   <section data-page="tasks" hidden>
+    <div class="page-heading"><div><span class="eyebrow">YOUR ASSIGNMENTS</span><h2>My tasks</h2><p>Update your progress as you work through each assignment.</p></div></div>
+    <div class="task-toolbar">
+     <label class="task-search"><span class="sr-only">Search tasks</span><input id="taskSearch" type="search" placeholder="Search your tasks..."></label>
+     <div class="filters" id="taskFilters" role="group" aria-label="Filter tasks"></div>
+    </div>
+    <p class="task-result-count" id="taskResultCount" aria-live="polite"></p>
+    <div class="task-list" id="taskList"></div>
+   </section>
+  </main>
+ </div>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+<script src="/employee.js" defer></script>
+</body>
+</html>
