@@ -144,7 +144,86 @@ async function courseAdmin(){
  }
 }
 async function servicesAdmin(){const d=await api('/api/manage/services'),rows=d.items.map(service=>({...service,visibility:service.published?'Published':'Hidden'}));html(panel('Add or edit service',`<form id="serviceForm" class="form-grid"><input type="hidden" name="id"><label>Service name<input name="title" required maxlength="140"></label><label>URL slug<input name="slug" required maxlength="120" placeholder="example-service"></label><label>Description<textarea name="description" maxlength="1500" required></textarea></label><label>Visibility<select name="published"><option value="1">Published</option><option value="0">Hidden</option></select></label><button class="primary" type="submit">Save service</button><button class="secondary" id="cancelServiceEdit" type="button" hidden>Cancel edit</button></form>`)+panel('Services on the website',table(rows,[['title','Service'],['slug','Slug'],['visibility','Visibility']],service=>`<div class="admin-row-actions"><button class="action" type="button" data-edit-service="${service.id}">Edit</button><button class="action danger" type="button" data-delete-service="${service.id}">Delete</button></div>`)));const form=$('#serviceForm'),cancel=$('#cancelServiceEdit');form.onsubmit=async event=>{event.preventDefault();const editing=Boolean(form.elements.namedItem('id').value);try{await api('/api/manage/service','POST',formData(form));toast(editing?'Service updated':'Service added');servicesAdmin()}catch(error){toast(error.message)}};document.querySelectorAll('[data-edit-service]').forEach(button=>button.onclick=()=>{const service=d.items.find(item=>item.id===Number(button.dataset.editService));if(!service)return;for(const key of ['id','title','slug','description','published'])form.elements.namedItem(key).value=service[key];form.querySelector('[type="submit"]').textContent='Save changes';cancel.hidden=false;form.scrollIntoView({behavior:'smooth',block:'start'})});cancel.onclick=()=>{form.reset();form.elements.namedItem('id').value='';form.querySelector('[type="submit"]').textContent='Save service';cancel.hidden=true};document.querySelectorAll('[data-delete-service]').forEach(button=>button.onclick=async()=>{const service=d.items.find(item=>item.id===Number(button.dataset.deleteService));if(!service||!window.confirm(`Delete "${service.title}"?`))return;try{await api('/api/manage/service/'+service.id,'DELETE',{});toast('Service deleted');servicesAdmin()}catch(error){toast(error.message)}})}
-async function blogAdmin(){const d=await api('/api/manage/blog_posts');html(panel('Create or edit a blog post',`<form id="blogForm" class="form-grid"><input type="hidden" name="id"><label>Post title<input name="title" required maxlength="180"></label><label>URL slug<input name="slug" required maxlength="160" placeholder="example-post"></label><label>Short summary<textarea name="excerpt" maxlength="500"></textarea></label><label>Post content<textarea name="content" maxlength="20000" required></textarea></label><label>Publication status<select name="status"><option value="draft">Draft</option><option value="published">Published</option></select></label><button class="primary" type="submit">Save post</button><button class="secondary" id="cancelBlogEdit" type="button" hidden>Cancel edit</button></form>`)+panel('Blog posts',table(d.items,[['title','Title'],['slug','Slug'],['status','Status'],['updated_at','Updated']],post=>`<div class="admin-row-actions"><button class="action" type="button" data-edit-blog="${post.id}">Edit</button>${post.status==='published'?`<a class="action" href="/blog.html?slug=${encodeURIComponent(post.slug)}" target="_blank" rel="noopener noreferrer">View</a>`:''}<button class="action danger" type="button" data-delete-blog="${post.id}">Delete</button></div>`)));const form=$('#blogForm'),cancel=$('#cancelBlogEdit');form.onsubmit=async event=>{event.preventDefault();const editing=Boolean(form.elements.namedItem('id').value);try{await api('/api/manage/blog','POST',formData(form));toast(editing?'Blog post updated':'Blog post saved');blogAdmin()}catch(error){toast(error.message)}};document.querySelectorAll('[data-edit-blog]').forEach(button=>button.onclick=()=>{const post=d.items.find(item=>item.id===Number(button.dataset.editBlog));if(!post)return;for(const key of ['id','title','slug','excerpt','content','status'])form.elements.namedItem(key).value=post[key];form.querySelector('[type="submit"]').textContent='Save changes';cancel.hidden=false;form.scrollIntoView({behavior:'smooth',block:'start'})});cancel.onclick=()=>{form.reset();form.elements.namedItem('id').value='';form.querySelector('[type="submit"]').textContent='Save post';cancel.hidden=true};document.querySelectorAll('[data-delete-blog]').forEach(button=>button.onclick=async()=>{const post=d.items.find(item=>item.id===Number(button.dataset.deleteBlog));if(!post||!window.confirm(`Delete "${post.title}"?`))return;try{await api('/api/manage/blog/'+post.id,'DELETE',{});toast('Blog post deleted');blogAdmin()}catch(error){toast(error.message)}})}
+async function blogAdmin(){
+ const d=await api('/api/manage/blog_posts');
+ html(panel('Create or edit a blog post',`<form id="blogForm" class="form-grid"><input type="hidden" name="id"><label>Post title<input name="title" required maxlength="180"></label><label>URL slug<input name="slug" required maxlength="160" placeholder="example-post"></label><label>Category<input name="category" required maxlength="80" value="Cybersecurity"></label><label>Short summary<textarea name="excerpt" maxlength="500"></textarea></label><label class="full">Post content<textarea name="content" maxlength="20000" required></textarea></label><label>Publication status<select name="status"><option value="draft">Draft</option><option value="published">Published</option></select></label><label class="full">Cover image (JPEG, PNG, or WebP; up to 2 MB)<input name="image" type="file" accept="image/jpeg,image/png,image/webp"><input name="image_url" type="hidden"><span id="blogImagePreview" aria-live="polite"></span></label><button class="primary" type="submit">Save post</button><button class="secondary" id="cancelBlogEdit" type="button" hidden>Cancel edit</button></form>`)+panel('Blog posts',table(d.items,[['title','Title'],['slug','Slug'],['category','Category'],['status','Status'],['updated_at','Updated']],post=>`<div class="admin-row-actions"><button class="action" type="button" data-edit-blog="${post.id}">Edit</button>${post.status==='published'?`<a class="action" href="/blog.html?slug=${encodeURIComponent(post.slug)}" target="_blank" rel="noopener noreferrer">View</a>`:''}<button class="action danger" type="button" data-delete-blog="${post.id}">Delete</button></div>`)));
+ const form=$('#blogForm'),cancel=$('#cancelBlogEdit'),imageInput=form.elements.namedItem('image'),imageUrlInput=form.elements.namedItem('image_url'),imagePreview=$('#blogImagePreview');
+ let previewObjectUrl='';
+ const showImagePreview=(src,objectUrl='')=>{
+  if(previewObjectUrl){URL.revokeObjectURL(previewObjectUrl);previewObjectUrl=''}
+  imagePreview.replaceChildren();
+  if(!src)return;
+  previewObjectUrl=objectUrl;
+  const image=document.createElement('img');
+  image.src=src;
+  image.alt='Selected blog cover preview';
+  image.style.cssText='display:block;width:min(100%,360px);max-height:200px;object-fit:cover;border-radius:10px;margin-top:8px';
+  imagePreview.append(image);
+ };
+ imageInput.onchange=()=>{
+  const file=imageInput.files[0];
+  if(!file){showImagePreview(imageUrlInput.value);return}
+  if(file.size>2*1024*1024){imageInput.value='';showImagePreview(imageUrlInput.value);toast('Image must be no larger than 2 MB');return}
+  const objectUrl=URL.createObjectURL(file);
+  showImagePreview(objectUrl,objectUrl);
+ };
+ const readImageFile=file=>new Promise((resolve,reject)=>{
+  const reader=new FileReader();
+  reader.onload=()=>resolve(reader.result);
+  reader.onerror=()=>reject(new Error('Could not read the selected image'));
+  reader.readAsDataURL(file);
+ });
+ form.onsubmit=async event=>{
+  event.preventDefault();
+  const editing=Boolean(form.elements.namedItem('id').value),submit=form.querySelector('[type="submit"]');
+  const file=imageInput.files[0];
+  submit.disabled=true;
+  try{
+   const data=formData(form);
+   delete data.image;
+   if(file){
+    submit.textContent='Uploading image…';
+    const upload=await api('/api/manage/blog-image','POST',{image_data:await readImageFile(file)});
+    data.image_url=upload.image_url;
+   }
+   await api('/api/manage/blog','POST',data);
+   await blogAdmin();
+   toast(editing?'Blog post updated':'Blog post saved');
+  }catch(error){toast(error.message)}
+  finally{submit.disabled=false;submit.textContent=editing?'Save changes':'Save post'}
+ };
+ document.querySelectorAll('[data-edit-blog]').forEach(button=>button.onclick=()=>{
+  const post=d.items.find(item=>item.id===Number(button.dataset.editBlog));
+  if(!post)return;
+  for(const key of ['id','title','slug','excerpt','content','status'])form.elements.namedItem(key).value=post[key]??'';
+  form.elements.namedItem('category').value=post.category||'Cybersecurity';
+  imageUrlInput.value=post.image_url||'';
+  showImagePreview(imageUrlInput.value);
+  form.querySelector('[type="submit"]').textContent='Save changes';
+  cancel.hidden=false;
+  form.scrollIntoView({behavior:'smooth',block:'start'});
+ });
+ cancel.onclick=()=>{
+  form.reset();
+  form.elements.namedItem('id').value='';
+  imageUrlInput.value='';
+  showImagePreview('');
+  form.querySelector('[type="submit"]').textContent='Save post';
+  cancel.hidden=true;
+ };
+ document.querySelectorAll('[data-delete-blog]').forEach(button=>button.onclick=async()=>{
+  const post=d.items.find(item=>item.id===Number(button.dataset.deleteBlog));
+  if(!post||!window.confirm(`Delete "${post.title}"?`))return;
+  button.disabled=true;
+  let deleteError;
+  try{await api('/api/manage/blog/'+post.id,'DELETE',{})}
+  catch(error){deleteError=error}
+  try{await blogAdmin()}
+  catch(error){toast(deleteError?`${deleteError.message}; refresh failed: ${error.message}`:error.message);button.disabled=false;return}
+  if(deleteError)toast(deleteError.message);
+  else toast('Blog post deleted');
+ });
+}
 async function seoAdmin(){const d=await api('/api/manage/seo');const options=d.pages.map(item=>`<option value="${esc(item.page)}">${esc(item.url)}</option>`).join('');html(panel('Page SEO settings',`<form id="seoPageForm" class="form-grid"><label>Website page<select name="page">${options}</select></label><label>SEO title<input name="title" maxlength="200" required></label><label>Meta description<textarea name="description" maxlength="320" rows="3"></textarea></label><label>Canonical URL<input name="canonical" type="url" maxlength="500"></label><label>Search indexing<select name="robots"><option value="index,follow">Index and follow</option><option value="noindex,follow">Do not index, follow links</option><option value="index,nofollow">Index, do not follow links</option><option value="noindex,nofollow">Do not index or follow</option></select></label><label>Social sharing title<input name="og_title" maxlength="200"></label><label>Social sharing description<textarea name="og_description" maxlength="320" rows="3"></textarea></label><label>Social image URL<input name="og_image" maxlength="500" placeholder="https://... or /assets/..."></label><label class="seo-checkbox"><input name="include_sitemap" type="checkbox"> Include this page in sitemap</label><label>Sitemap update frequency<select name="changefreq"><option>weekly</option><option>monthly</option><option>yearly</option><option>daily</option><option>hourly</option><option>always</option><option>never</option></select></label><label>Sitemap priority<input name="priority" type="number" min="0" max="1" step="0.1" required></label><button class="primary full">Save SEO settings</button></form>`)+panel('robots.txt',`<p class="muted">Control crawler access. Keep the sitemap directive so search engines can discover indexed pages.</p><form id="seoRobotsForm"><label>Robots directives<textarea name="content" rows="8" maxlength="4000" required>${esc(d.robots_txt)}</textarea></label><button class="primary">Save robots.txt</button></form>`)+panel('Sitemap',`<p>The sitemap is generated from pages marked indexable and included above. <a class="action" href="/sitemap.xml" target="_blank" rel="noopener noreferrer">View current sitemap</a></p>`));const form=$('#seoPageForm'),pageSelect=form.elements.namedItem('page');const loadPage=()=>{const item=d.pages.find(entry=>entry.page===pageSelect.value);if(!item)return;for(const key of ['title','description','canonical','robots','og_title','og_description','og_image','changefreq','priority'])form.elements.namedItem(key).value=item[key]??'';form.elements.namedItem('include_sitemap').checked=Boolean(item.include_sitemap)};pageSelect.onchange=loadPage;loadPage();form.onsubmit=async event=>{event.preventDefault();const data=formData(form);data.include_sitemap=String(form.elements.namedItem('include_sitemap').checked?1:0);try{await api('/api/manage/seo/page','POST',data);toast('SEO settings saved');seoAdmin()}catch(error){toast(error.message)}};$('#seoRobotsForm').onsubmit=async event=>{event.preventDefault();try{await api('/api/manage/seo/robots','POST',formData(event.currentTarget));toast('robots.txt saved')}catch(error){toast(error.message)}}}
 async function batches(){const [d,c]=await Promise.all([api('/api/manage/batches'),api('/api/manage/courses')]);html(panel('Create batch',`<form id="batchForm" class="form-grid"><label>Course<select name="course_id" required>${c.items.map(course=>`<option value="${course.id}">${esc(course.title)}</option>`).join('')}</select></label><label>Batch name<input name="name" required maxlength="140"></label><label>Start date<input name="starts_on" type="date" required></label><label>Mode<select name="mode" required><option>Hybrid</option><option>On-site</option><option>Online</option></select></label><label>Schedule<input name="schedule" maxlength="120" placeholder="e.g. Sat–Sun, 10:00 AM"></label><label>Seats<input name="seats" type="number" min="1" max="500" value="20" required></label><button class="primary full">Create batch</button></form>`)+panel('Scheduled batches',table(d.items,[['name','Batch'],['course','Course'],['starts_on','Start'],['mode','Mode'],['schedule','Schedule'],['seats','Seats']])));handleForm('batchForm','/api/manage/batch',()=>show('batches'))}
 async function announcements(){html(panel('Publish announcement',`<form id="announcementForm"><label>Title<input name="title" required></label><label>Message<textarea name="body" required></textarea></label><label>Audience<select name="audience"><option value="all">Everyone</option><option value="student">Students</option><option value="instructor">Instructors</option><option value="hr">HR</option></select></label><button class="primary">Publish</button></form>`));handleForm('announcementForm','/api/manage/announcement',()=>show('announcements'))}

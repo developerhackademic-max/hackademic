@@ -12,34 +12,65 @@
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Sora:wght@500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/footer.css">
 <style>
-:root{--dark:#033845;--deep:#022733;--blue:#14b7f7;--body:#4a6672;--line:#d9ecf4;--pale:#f1faff}
+:root{--ink:#111827;--navy:#101a35;--blue:#3b82f6;--muted:#667085;--line:#e6e9ef;--paper:#fff;--wash:#f6f7fb}
 *{box-sizing:border-box}
-body{margin:0;color:var(--dark);font:16px/1.65 Inter,Arial,sans-serif;background:#f6fbfd}
+body{margin:0;color:var(--ink);font:16px/1.65 Inter,Arial,sans-serif;background:var(--wash)}
 a{color:inherit;text-decoration:none}
 .blog-nav{display:flex;align-items:center;justify-content:space-between;gap:24px;padding:14px max(24px,calc((100% - 1180px)/2));background:#fff;border-bottom:1px solid var(--line)}
 .blog-brand img{display:block;width:auto;height:48px;max-width:210px}
 .blog-links{display:flex;flex-wrap:wrap;align-items:center;gap:20px;font-size:13px;font-weight:600}
-.blog-links a:hover{color:#087fc0}
-.blog-links .blog-portal{padding:9px 14px;border-radius:9px;background:var(--dark);color:#fff}
-.blog-main{width:min(1120px,calc(100% - 40px));min-height:48vh;margin:0 auto;padding:54px 0 76px}
-.blog-hero{margin-bottom:26px;padding:28px;border:1px solid #cfe7f1;border-radius:16px;background:linear-gradient(110deg,#e8f8fd,#f3fbfd)}
-.blog-hero small{color:#087fc0;font-weight:700;letter-spacing:.1em;text-transform:uppercase}
-.blog-hero h1{margin:7px 0;color:var(--dark);font:700 clamp(28px,4vw,40px)/1.2 Sora,Inter,sans-serif}
-.blog-hero p{margin:0;color:var(--body)}
-.blog-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
-.blog-card,.blog-article,.blog-empty{padding:22px;border:1px solid var(--line);border-radius:14px;background:#fff}
-.blog-card{display:flex;flex-direction:column;min-height:210px}
-.blog-card time,.blog-article time{color:#68808d;font-size:12px}
-.blog-card h2{margin:9px 0 5px;font:600 19px/1.35 Sora,Inter,sans-serif}
-.blog-card p{flex:1;margin:0 0 18px;color:var(--body);font-size:14px}
-.blog-read{color:#087fc0;font-size:13px;font-weight:700}
-.blog-article{max-width:820px;margin:0 auto}
-.blog-article h1{margin:8px 0 18px;font:700 clamp(26px,4vw,38px)/1.25 Sora,Inter,sans-serif}
-.blog-article p{margin:0 0 16px;color:#304e59;white-space:pre-wrap}
-.blog-back{display:inline-block;margin-bottom:16px;color:#087fc0;font-weight:600}
-.blog-error{color:#a53636}
-@media(max-width:800px){.blog-nav{align-items:flex-start;flex-direction:column}.blog-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(max-width:540px){.blog-main{width:calc(100% - 28px);padding:28px 0 48px}.blog-grid{grid-template-columns:1fr}.blog-hero{padding:20px}}
+.blog-links a:hover{color:var(--blue)}
+.blog-links .blog-portal{padding:9px 14px;border-radius:9px;background:var(--navy);color:#fff}
+.blog-main{min-height:48vh;padding:0 0 76px}
+.blog-hero{padding:76px 24px 70px;background:radial-gradient(ellipse at 82% 15%,#344b7a 0,transparent 34%),linear-gradient(120deg,#111a35,#18284c 65%,#102b45);color:#fff}
+.blog-hero-inner{width:min(1120px,100%);margin:0 auto}
+.blog-hero small{color:#9bc8ff;font-size:12px;font-weight:700;letter-spacing:.16em;text-transform:uppercase}
+.blog-hero h1{max-width:760px;margin:14px 0 10px;font:700 clamp(36px,6vw,64px)/1.12 Sora,Inter,sans-serif;letter-spacing:-.04em}
+.blog-hero p{max-width:620px;margin:0;color:#d4deef;font-size:17px}
+.blog-search{display:flex;max-width:540px;margin:28px 0 0;padding:5px;border:1px solid #ffffff3b;border-radius:12px;background:#ffffff12}
+.blog-search input{min-width:0;flex:1;padding:12px 14px;border:0;outline:0;background:transparent;color:#fff;font:inherit}
+.blog-search input::placeholder{color:#bdc9dc}
+.blog-search button{padding:0 18px;border:0;border-radius:8px;background:#fff;color:var(--navy);font-weight:700}
+.blog-content-wrap{width:min(1120px,calc(100% - 40px));margin:0 auto}
+.blog-controls{display:flex;align-items:center;justify-content:space-between;gap:18px;margin:34px 0 24px}
+.blog-categories{display:flex;flex-wrap:wrap;gap:9px}
+.blog-category{padding:8px 14px;border:1px solid #dfe3eb;border-radius:30px;background:#fff;color:#475467;font-size:13px;font-weight:600}
+.blog-category:hover,.blog-category.active{border-color:var(--navy);background:var(--navy);color:#fff}
+.blog-results{color:var(--muted);font-size:13px}
+.blog-featured{display:grid;grid-template-columns:1.04fr 1fr;min-height:350px;margin:0 0 32px;overflow:hidden;border:1px solid var(--line);border-radius:18px;background:#fff}
+.blog-featured-copy{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;padding:clamp(24px,5vw,54px)}
+.blog-featured-copy h2{margin:14px 0 9px;font:700 clamp(25px,3vw,36px)/1.2 Sora,Inter,sans-serif;letter-spacing:-.025em}
+.blog-featured-copy p{margin:0 0 22px;color:var(--muted)}
+.blog-featured-image{min-height:270px;background:linear-gradient(135deg,#dce7f7,#cad6ea)}
+.blog-featured-image img,.blog-card-image img,.blog-article-image{display:block;width:100%;height:100%;object-fit:cover}
+.blog-featured-image img{min-height:350px}
+.blog-label{display:inline-block;padding:6px 10px;border-radius:30px;background:#eef4ff;color:#315d9c;font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase}
+.blog-meta{display:flex;gap:10px;align-items:center;color:var(--muted);font-size:12px}
+.blog-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
+.blog-card{display:flex;min-width:0;flex-direction:column;overflow:hidden;border:1px solid var(--line);border-radius:15px;background:#fff;transition:transform .2s,box-shadow .2s}
+.blog-card:hover{transform:translateY(-3px);box-shadow:0 14px 30px #18284c12}
+.blog-card-image{height:190px;background:linear-gradient(135deg,#dce7f7,#cad6ea)}
+.blog-card-copy{display:flex;flex:1;flex-direction:column;align-items:flex-start;padding:20px}
+.blog-card h2{margin:12px 0 8px;font:600 19px/1.35 Sora,Inter,sans-serif}
+.blog-card p{flex:1;margin:0 0 18px;color:var(--muted);font-size:14px}
+.blog-read{color:#315d9c;font-size:13px;font-weight:700}
+.blog-article,.blog-empty{padding:clamp(24px,5vw,56px);border:1px solid var(--line);border-radius:18px;background:#fff}
+.blog-article{max-width:850px;margin:30px auto}
+.blog-article h1{margin:14px 0;font:700 clamp(30px,5vw,48px)/1.18 Sora,Inter,sans-serif;letter-spacing:-.03em}
+.blog-article p{margin:0 0 18px;color:#344054;white-space:pre-wrap}
+.blog-article-image{max-height:460px;margin:26px 0;border-radius:12px}
+.blog-back{display:inline-block;margin-bottom:8px;color:#315d9c;font-weight:600}
+.blog-empty{text-align:center}
+.blog-error{padding:24px;border:1px solid #f1c7c7;border-radius:12px;background:#fff;color:#a53636}
+.blog-pagination{display:flex;justify-content:center;gap:8px;margin:30px 0}
+.blog-page-button{min-width:40px;padding:9px 13px;border:1px solid var(--line);border-radius:9px;background:#fff;color:var(--ink);font-weight:600}
+.blog-page-button.active,.blog-page-button:hover{border-color:var(--navy);background:var(--navy);color:#fff}
+.blog-newsletter{display:flex;align-items:center;justify-content:space-between;gap:25px;margin-top:55px;padding:34px 40px;border-radius:16px;background:#eaf0fa}
+.blog-newsletter h2{margin:0 0 5px;font:600 23px Sora,Inter,sans-serif}
+.blog-newsletter p{margin:0;color:var(--muted)}
+.blog-newsletter a{flex:none;padding:11px 17px;border-radius:9px;background:var(--navy);color:#fff;font-size:13px;font-weight:700}
+@media(max-width:800px){.blog-nav{align-items:flex-start;flex-direction:column}.blog-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.blog-featured{grid-template-columns:1fr}.blog-featured-image{grid-row:1;min-height:220px}.blog-featured-image img{min-height:220px}}
+@media(max-width:540px){.blog-main{padding-bottom:48px}.blog-hero{padding:56px 20px}.blog-content-wrap{width:calc(100% - 28px)}.blog-grid{grid-template-columns:1fr}.blog-controls{align-items:flex-start;flex-direction:column}.blog-newsletter{align-items:flex-start;flex-direction:column;padding:25px}.blog-search button{padding:0 12px}}
 </style>
 <link rel="stylesheet" href="/navigation.css">
 </head>
@@ -52,8 +83,14 @@ a{color:inherit;text-decoration:none}
  </nav>
 </header>
 <main class="blog-main">
- <section class="blog-hero"><small>Hackademic Insights</small><h1>Ideas for learning and building</h1><p>Updates and practical insights from our team.</p></section>
- <div id="blogContent" aria-live="polite"><p>Loading posts…</p></div>
+ <section class="blog-hero"><div class="blog-hero-inner"><small>HACKADEMIC INSIGHTS</small><h1>Ideas for learning and building.</h1><p>Explore practical perspectives on cybersecurity, technology, and the skills shaping what comes next.</p><form class="blog-search" id="blogSearchForm" role="search"><input id="blogSearch" type="search" placeholder="Search articles..." aria-label="Search articles"><button type="submit">Search</button></form></div></section>
+ <div class="blog-content-wrap">
+  <div class="blog-controls" id="blogControls"><div class="blog-categories" id="blogCategories" aria-label="Filter by category"></div><span class="blog-results" id="blogResults" aria-live="polite"></span></div>
+  <section id="blogFeatured" aria-label="Featured article"></section>
+  <div id="blogContent" aria-live="polite"><p>Loading posts…</p></div>
+  <nav class="blog-pagination" id="blogPagination" aria-label="Blog pages"></nav>
+  <section class="blog-newsletter"><div><h2>Stay curious. Keep learning.</h2><p>Have a topic in mind or want to hear from our team? Get in touch.</p></div><a href="mailto:info@hackademic.in?subject=Hackademic%20blog%20updates">Contact our team</a></section>
+ </div>
 </main>
 <footer class="site-footer">
  <div class="site-footer__inner">
@@ -77,7 +114,7 @@ a{color:inherit;text-decoration:none}
    </nav>
    <div>
     <h2 class="site-footer__heading">Legal</h2>
-    <ul class="site-footer__links"><li><a href="/terms.html" target="_blank" rel="noopener noreferrer">Terms &amp; Conditions</a></li><li><a href="/privacy-policy.html" target="_blank" rel="noopener noreferrer">Privacy Policy</a></li><li><a href="/portal.html">Admin Login</a></li><li><a href="/portal.html">Manager Panel</a></li></ul>
+    <ul class="site-footer__links"><li><a href="/terms.html" target="_blank" rel="noopener noreferrer">Terms &amp; Conditions</a></li><li><a href="/privacy-policy.html" target="_blank" rel="noopener noreferrer">Privacy Policy</a></li><li><a href="/portal.html">Admin Login</a></li><li><a href="/portal.html">Manager Panel</a></li><li><a href="/employee.html">Employee Login</a></li></ul>
    </div>
    <div class="site-footer__contact-col">
     <h2 class="site-footer__heading">Contact</h2>

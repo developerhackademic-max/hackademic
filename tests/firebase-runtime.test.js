@@ -2,7 +2,21 @@
 
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { findUserSnapshot, signIn } = require('../lib/firebase-runtime');
+const { Readable } = require('node:stream');
+const { findUserSnapshot, readJson, signIn } = require('../lib/firebase-runtime');
+
+test('JSON body limits apply to parsed and streamed request bodies', async () => {
+  assert.deepEqual(await readJson({ body: { ok: true } }, 20), { ok: true });
+  await assert.rejects(readJson({ body: { value: 'too large' } }, 5), {
+    status: 413,
+    message: 'Request too large'
+  });
+
+  await assert.rejects(readJson(Readable.from([Buffer.from('{"value":"too large"}')]), 5), {
+    status: 413,
+    message: 'Request too large'
+  });
+});
 
 test('employee sign-in refuses non-employee profiles before creating a session', async t => {
   const originalKey = process.env.FIREBASE_WEB_API_KEY;

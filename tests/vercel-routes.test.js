@@ -67,6 +67,16 @@ test('employee subdomain root rewrites to the employee workspace', () => {
   );
 });
 
+test('public site footers link to employee sign-in', () => {
+  const publicDir = path.join(__dirname, '..', 'public');
+  for (const filename of fs.readdirSync(publicDir).filter(name => name.endsWith('.html'))) {
+    const html = fs.readFileSync(path.join(publicDir, filename), 'utf8');
+    if (html.includes('>Manager Panel</a>')) {
+      assert.ok(html.includes('href="/employee.html">Employee Login</a>'), filename + ' employee footer link');
+    }
+  }
+});
+
 function responseRecorder() {
   return {
     statusCode: null,
