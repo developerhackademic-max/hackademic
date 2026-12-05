@@ -34,8 +34,12 @@ a{color:inherit;text-decoration:none}
 #progress{position:fixed;top:0;left:0;z-index:100;width:0;height:4px;background:linear-gradient(90deg,var(--blue),var(--indigo))}
 .container{width:min(1200px,100%);margin:0 auto;padding:0 24px}
 .article-hero{position:relative;overflow:hidden;padding:48px 0 120px;background:linear-gradient(135deg,var(--navy),var(--navy2));color:#fff}
-.article-hero:before{position:absolute;inset:0;background:radial-gradient(circle at 85% 15%,#1189e04d,transparent 55%),radial-gradient(circle at 5% 95%,#2f2a8573,transparent 50%);content:""}
-.article-hero .container{position:relative;max-width:950px}
+.article-hero:before{position:absolute;inset:0;z-index:0;background:radial-gradient(circle at 85% 15%,#1189e04d,transparent 55%),radial-gradient(circle at 5% 95%,#2f2a8573,transparent 50%);content:""}
+.hero-particles{position:absolute;inset:0;z-index:1;overflow:hidden;pointer-events:none}
+.hero-particles span{position:absolute;top:var(--y);left:var(--x);width:3px;height:3px;border-radius:50%;background:#a9e7ff;box-shadow:0 0 12px 2px #3fb8ff80;opacity:0;animation:particle-rise var(--duration,16s) var(--delay,0s) linear infinite}
+.hero-particles span:nth-child(3n){width:2px;height:2px}
+@keyframes particle-rise{0%{transform:translate3d(0,32px,0) scale(.5);opacity:0}15%{opacity:.6}82%{opacity:.25}100%{transform:translate3d(var(--drift,16px),-150px,0) scale(1.25);opacity:0}}
+.article-hero .container{position:relative;z-index:2;max-width:950px}
 .crumbs{margin-bottom:26px;color:#93a5bf;font-size:14px}
 .crumbs a:hover{color:var(--blue2)}
 .crumbs span{margin:0 8px}
@@ -118,7 +122,7 @@ a{color:inherit;text-decoration:none}
 .band p{margin:0;color:var(--muted);font-size:15px}
 .reveal{opacity:0;transform:translateY(24px);transition:opacity .6s ease,transform .6s ease}
 .reveal.in{opacity:1;transform:none}
-@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation:none!important;transition:none!important}.reveal{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation:none!important;transition:none!important}.hero-particles{display:none}.reveal{opacity:1;transform:none}}
 @media(max-width:1000px){.layout{grid-template-columns:1fr;gap:36px}.sidebar{position:static;order:2}.related-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:640px){.article-hero{padding:40px 0 98px}.container{padding:0 18px}.cover{padding:0 16px}.cover-frame{aspect-ratio:16/10;border-radius:16px}.layout{gap:28px;padding:42px 18px 30px}.prose{font-size:17px}.prose .lead{font-size:19px}.author{flex-direction:column;text-align:center}.related-grid{grid-template-columns:1fr}.band{align-items:flex-start;flex-direction:column;padding:26px}.byline{gap:12px 18px}}
 </style>
@@ -135,6 +139,22 @@ a{color:inherit;text-decoration:none}
 <div id="progress" aria-hidden="true"></div>
 <main class="article-page">
  <section class="article-hero">
+  <div class="hero-particles" aria-hidden="true">
+   <span style="--x:5%;--y:82%;--delay:-3s;--duration:14s;--drift:18px"></span>
+   <span style="--x:12%;--y:45%;--delay:-11s;--duration:18s;--drift:-12px"></span>
+   <span style="--x:19%;--y:91%;--delay:-7s;--duration:16s;--drift:24px"></span>
+   <span style="--x:27%;--y:67%;--delay:-14s;--duration:20s;--drift:-20px"></span>
+   <span style="--x:34%;--y:35%;--delay:-5s;--duration:15s;--drift:12px"></span>
+   <span style="--x:41%;--y:88%;--delay:-17s;--duration:19s;--drift:-16px"></span>
+   <span style="--x:48%;--y:56%;--delay:-9s;--duration:17s;--drift:20px"></span>
+   <span style="--x:56%;--y:76%;--delay:-2s;--duration:21s;--drift:-14px"></span>
+   <span style="--x:63%;--y:30%;--delay:-13s;--duration:15s;--drift:16px"></span>
+   <span style="--x:70%;--y:94%;--delay:-6s;--duration:18s;--drift:-22px"></span>
+   <span style="--x:77%;--y:62%;--delay:-16s;--duration:20s;--drift:12px"></span>
+   <span style="--x:84%;--y:40%;--delay:-8s;--duration:16s;--drift:-18px"></span>
+   <span style="--x:91%;--y:85%;--delay:-12s;--duration:19s;--drift:20px"></span>
+   <span style="--x:97%;--y:53%;--delay:-4s;--duration:17s;--drift:-12px"></span>
+  </div>
   <div class="container">
    <nav class="crumbs" aria-label="Breadcrumb"><a href="/">Home</a><span>/</span><a href="/blog.html">Blog</a><span>/</span><span id="articleCrumb">Article</span></nav>
    <span class="article-tag" id="articleCategory">HACKADEMIC INSIGHTS</span>
