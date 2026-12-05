@@ -35,6 +35,7 @@
   try{
    const url=new URL(value,location.origin);
    if(url.protocol==='https:'&&url.hostname==='firebasestorage.googleapis.com')return url.href;
+   if(url.protocol==='https:'&&url.hostname==='res.cloudinary.com'&&/^\/[a-zA-Z0-9_-]+\/image\/upload\//.test(url.pathname))return url.href;
    if(url.protocol==='http:'&&['localhost','127.0.0.1'].includes(url.hostname)&&url.port==='9199')return url.href;
    if(url.origin===location.origin&&url.pathname.startsWith('/assets/')&&!url.pathname.split('/').includes('..'))return url.href;
   }catch{}
