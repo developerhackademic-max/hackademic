@@ -397,10 +397,37 @@ test('Firebase-backed website APIs work with Auth and Firestore emulators', {
       joined_at: '2026-01-10', password: 'EmployeePassword!2026'
     }));
     assert.equal(employeeCreated.response.status, 201);
-    const employees = await json('/api/manage/employees', { headers: admin.headers });
-    const listedEmployee = employees.data.items.find(item => item.id === employeeCreated.data.id);
-    assert.equal(listedEmployee.login_status, 'enabled');
-    const employeeAccount = await login(employeeEmail, 'EmployeePassword!2026');
+    const disabledLogin = await json('/api/manage/employee-login', send(manager.headers, {
+      employee_id: employeeCreated.data.id, active: false
+    }));
+    assert.equal(disabledLogin.response.status, 200);
+    const blockedEmployeeLogin = await json('/api/employee/login', postBody({
+      employee_id: `EMP-${employeeCreated.data.id}`, password: 'EmployeePassword!2026'
+    }));
+    assert.equal(blockedEmployeeLogin.response.status, 401);
+    const enabledLogin = await json('/api/manage/employee-login', send(manager.headers, {
+      employee_id: employeeCreated.data.id, active: true
+    }));
+    assert.equal(enabledLogin.response.status, 200);
+    const updatedEmployeeEmail = `updated-employee-${Date.now()}@example.test`;
+    const updatedEmployee = await json('/api/manage/employee-update', send(manager.headers, {
+      employee_id: employeeCreated.data.id, name: 'Updated Emulator Employee',
+      email: updatedEmployeeEmail,
+      department: 'Engineering', designation: 'Specialist', joined_at: '2026-01-10'
+    }));
+    assert.equal(updatedEmployee.response.status, 200);
+    const resetEmployeePassword = await json('/api/manage/employee-password', send(manager.headers, {
+      employee_id: employeeCreated.data.id, password: 'UpdatedEmployeePassword!2026'
+    }));
+    assert.equal(resetEmployeePassword.response.status, 200);
+    const oldEmployeeCredentials = await json('/api/employee/login', postBody({
+      employee_id: employeeCreated.data.id, password: 'EmployeePassword!2026'
+    }));
+    assert.equal(oldEmployeeCredentials.response.status, 401);
+    const employeeRecord = await json('/api/manage/employees', { headers: manager.headers });
+    const editedEmployee = employeeRecord.data.items.find(item => Number(item.id) === employeeCreated.data.id);
+    assert.equal(editedEmployee.email, updatedEmployeeEmail);
+    const employeeAccount = await login(editedEmployee.email, 'UpdatedEmployeePassword!2026');
     const deniedTaskList = await json('/api/manage/tasks', { headers: manager.headers });
     assert.equal(deniedTaskList.response.status, 403);
     const task = await json('/api/manage/task', send(admin.headers, {

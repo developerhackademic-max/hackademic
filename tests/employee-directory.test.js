@@ -30,3 +30,12 @@ test('employee email used by another role is reported as a conflict', () => {
 
   assert.equal(item.login_status, 'conflict');
 });
+
+test('inactive employee accounts are shown as disabled logins', () => {
+  const [item] = employeeDirectory(
+    [{ id: 4, email: 'disabled@example.test' }],
+    [{ email: 'disabled@example.test', role: 'employee', active: 0 }]
+  );
+
+  assert.equal(item.login_status, 'disabled');
+});

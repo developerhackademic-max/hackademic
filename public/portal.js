@@ -235,13 +235,67 @@ async function employees(){
  const rows=d.items.map(employee=>({
   ...employee,
   employee_code:`EMP-${employee.id}`,
-  login:employee.login_status==='enabled'?'Enabled':employee.login_status==='missing'?'Not configured':'Email in use'
+  login:employee.login_status==='enabled'?'Enabled':employee.login_status==='disabled'?'Disabled':employee.login_status==='missing'?'Not configured':'Email in use'
  }));
  const loginForm=missing.length?panel('Create login for existing employee',`<form id="employeeLoginForm" class="form-grid"><label>Employee<select name="employee_id" required>${missing.map(employee=>`<option value="${employee.id}">EMP-${employee.id} · ${esc(employee.name)} — ${esc(employee.email)}</option>`).join('')}</select></label><label>Initial password (12+ characters)<input name="password" type="password" minlength="12" autocomplete="new-password" required></label><button class="primary full">Create employee login</button></form>`):'';
  const addEmployeeForm=`${form('employeeForm',[['name','Full name'],['email','Email','email'],['department','Department'],['designation','Designation'],['joined_at','Joining date','date'],['password','Initial password (12+ characters)','password']])}<p class="muted">An employee ID is assigned automatically. Share the EMP-ID and initial password with the employee after saving.</p>`;
- html(panel('Add employee',addEmployeeForm)+loginForm+panel('Employee directory',table(rows,[['employee_code','Employee ID'],['name','Name'],['email','Email'],['department','Department'],['designation','Designation'],['login','Login'],['status','Status']])));
+ const directory=panel('Employee directory',table(rows,[['employee_code','Employee ID'],['name','Name'],['email','Email'],['department','Department'],['designation','Designation'],['login','Login'],['status','Status']],employee=>`<div class="btnline"><button class="action" type="button" data-edit-employee="${employee.id}">Edit details</button>${employee.login_status==='enabled'||employee.login_status==='disabled'?`<button class="secondary" type="button" data-toggle-employee-login="${employee.id}" data-active="${employee.login_status==='enabled'}">${employee.login_status==='enabled'?'Deactivate login':'Activate login'}</button>`:''}${employee.login_status==='enabled'||employee.login_status==='disabled'?`<button class="secondary" type="button" data-reset-employee-password="${employee.id}">Reset password</button>`:''}</div>`));
+ const editPanel=panel('Edit employee details',`<form id="employeeEditForm" class="form-grid" hidden><input type="hidden" name="employee_id"><label>Full name<input name="name" maxlength="100" required></label><label>Email<input name="email" type="email" maxlength="254" required autocomplete="email"></label><label>Department<input name="department" maxlength="120" required></label><label>Designation<input name="designation" maxlength="120" required></label><label>Joining date<input name="joined_at" type="date" required></label><button class="primary">Save employee details</button><button class="secondary" type="button" data-cancel-employee-edit>Cancel</button></form><p class="muted" id="employeeEditHint">Choose Edit details for an employee to update their profile.</p>`);
+ const passwordPanel=panel('Reset employee password',`<form id="employeePasswordForm" class="form-grid" hidden><input type="hidden" name="employee_id"><p class="muted full" id="employeePasswordHint"></p><label>New password (12+ characters)<input name="password" type="password" minlength="12" maxlength="256" autocomplete="new-password" required></label><button class="primary">Set new password</button><button class="secondary" type="button" data-cancel-password-reset>Cancel</button></form>`);
+ html(panel('Add employee',addEmployeeForm)+loginForm+directory+editPanel+passwordPanel);
  handleForm('employeeForm','/api/manage/employee',()=>show('employees'));
  handleForm('employeeLoginForm','/api/manage/employee-account',()=>show('employees'));
+ const editForm=$('#employeeEditForm'),passwordForm=$('#employeePasswordForm');
+ $('#content').onclick=async event=>{
+  const editButton=event.target.closest('[data-edit-employee]');
+  const toggleButton=event.target.closest('[data-toggle-employee-login]');
+  const resetButton=event.target.closest('[data-reset-employee-password]');
+  if(event.target.closest('[data-cancel-employee-edit]')){editForm.hidden=true;$('#employeeEditHint').hidden=false;return}
+  if(event.target.closest('[data-cancel-password-reset]')){passwordForm.hidden=true;return}
+  if(editButton){
+   const employee=d.items.find(item=>Number(item.id)===Number(editButton.dataset.editEmployee));
+   if(!employee)return;
+   for(const key of ['employee_id','name','email','department','designation','joined_at']){
+    editForm.elements.namedItem(key).value=key==='employee_id'?employee.id:employee[key]||'';
+   }
+   editForm.hidden=false;$('#employeeEditHint').hidden=true;editForm.scrollIntoView({behavior:'smooth',block:'start'});return;
+  }
+  if(resetButton){
+   const employee=d.items.find(item=>Number(item.id)===Number(resetButton.dataset.resetEmployeePassword));
+   if(!employee)return;
+   passwordForm.elements.namedItem('employee_id').value=employee.id;
+   $('#employeePasswordHint').textContent=`Set a new password for EMP-${employee.id} · ${employee.name}. The current password cannot be viewed.`;
+   passwordForm.hidden=false;passwordForm.elements.namedItem('password').value='';
+   passwordForm.scrollIntoView({behavior:'smooth',block:'start'});return;
+  }
+  if(toggleButton){
+   toggleButton.disabled=true;
+   try{
+    const active=toggleButton.dataset.active!=='true';
+    await api('/api/manage/employee-login','POST',{employee_id:toggleButton.dataset.toggleEmployee,active});
+    toast(`Employee login ${active?'activated':'deactivated'}`);
+    await employees();
+   }catch(error){toast(error.message);toggleButton.disabled=false}
+  }
+ };
+ editForm.onsubmit=async event=>{
+  event.preventDefault();
+  const button=editForm.querySelector('button[type="submit"],button:not([type])');
+  button.disabled=true;
+  try{
+   await api('/api/manage/employee-update','POST',formData(editForm));
+   toast('Employee details updated');await employees();
+  }catch(error){toast(error.message);button.disabled=false}
+ };
+ passwordForm.onsubmit=async event=>{
+  event.preventDefault();
+  const button=passwordForm.querySelector('button[type="submit"],button:not([type])');
+  button.disabled=true;
+  try{
+   await api('/api/manage/employee-password','POST',formData(passwordForm));
+   toast('Employee password reset');await employees();
+  }catch(error){toast(error.message);button.disabled=false}
+ };
 }
 function taskDaysUntil(task){const today=Date.parse(`${new Date().toISOString().slice(0,10)}T00:00:00.000Z`);return Math.round((Date.parse(`${task.due_date}T00:00:00.000Z`)-today)/86400000)}
 function taskDueLabel(task){if(task.status==='completed')return'Completed';const days=taskDaysUntil(task);return days<0?`Overdue by ${Math.abs(days)} day${Math.abs(days)===1?'':'s'}`:days===0?'Due today':days<=3?`Due in ${days} day${days===1?'':'s'}`:`Due ${task.due_date}`}
