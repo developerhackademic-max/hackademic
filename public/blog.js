@@ -46,7 +46,7 @@
   return src?`<img class="${className}" src="${escapeHtml(src)}" alt="${escapeHtml(alt)}" loading="lazy">`:'';
  };
  const dateMarkup=post=>`<div class="blog-meta"><span>${escapeHtml(post.category||'Cybersecurity')}</span>${formatDate(post.published_at)?`<time datetime="${escapeHtml(post.published_at)}">${escapeHtml(formatDate(post.published_at))}</time>`:''}</div>`;
- const articleHref=post=>`/blog.html?slug=${encodeURIComponent(post.slug)}`;
+ const articleHref=post=>`/blog-post.html?slug=${encodeURIComponent(post.slug)}`;
  const renderFeatured=post=>`<article class="blog-featured"><div class="blog-featured-copy">${dateMarkup(post)}<h2>${escapeHtml(post.title)}</h2><p>${escapeHtml(post.excerpt||'Read the latest perspective from Hackademic.')}</p><a class="blog-read" href="${articleHref(post)}">Read featured article →</a></div><div class="blog-featured-image">${imageMarkup(post.image_url,post.title)}</div></article>`;
  const renderCard=post=>`<article class="blog-card"><a class="blog-card-image" href="${articleHref(post)}" aria-label="Read ${escapeHtml(post.title)}">${imageMarkup(post.image_url,post.title)}</a><div class="blog-card-copy">${dateMarkup(post)}<h2>${escapeHtml(post.title)}</h2><p>${escapeHtml(post.excerpt||'')}</p><a class="blog-read" href="${articleHref(post)}">Read article →</a></div></article>`;
  let posts=[];
