@@ -31,7 +31,7 @@
   });
   let result;
   try{result=await response.json()}
-  catch{throw new Error('The server returned an invalid response')}
+  catch{throw new Error(`The employee service returned a non-JSON response (HTTP ${response.status}). Please contact your administrator.`)}
   if(!response.ok)throw new Error(result.error||'Request failed');
   return result;
  }

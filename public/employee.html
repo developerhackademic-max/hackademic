@@ -19,9 +19,10 @@
   <a class="brand" href="https://www.hackademic.in/" aria-label="Hackademic home"><img src="/assets/hackademic-full-logo.png" alt="Hackademic Private Limited" width="330" height="54"></a>
   <span class="eyebrow">EMPLOYEE WORKSPACE</span>
   <h1 id="loginTitle">Welcome to your workspace.</h1>
-  <p class="auth-intro">Sign in with the employee ID and password provided by your administrator.</p>
+  <p class="auth-intro">Sign in with the Login ID and password provided by your administrator.</p>
   <form id="loginForm">
-   <label for="employeeId">Employee ID<input id="employeeId" name="employee_id" autocomplete="username" placeholder="EMP-123" required></label>
+   <label for="employeeId">Login ID<input id="employeeId" name="employee_id" autocomplete="username" placeholder="EMP-123" aria-describedby="employeeIdHint" required></label>
+   <p class="auth-note" id="employeeIdHint">Enter the EMP-ID assigned to you in the admin panel, for example EMP-123.</p>
    <label for="employeePassword">Password<input id="employeePassword" name="password" type="password" autocomplete="current-password" required></label>
    <p class="form-message" id="loginMessage" role="alert" hidden></p>
    <button class="button button-primary" type="submit">Sign in <span aria-hidden="true">→</span></button>

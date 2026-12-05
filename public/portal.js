@@ -243,7 +243,19 @@ async function employees(){
  const editPanel=panel('Edit employee details',`<form id="employeeEditForm" class="form-grid" hidden><input type="hidden" name="employee_id"><label>Full name<input name="name" maxlength="100" required></label><label>Email<input name="email" type="email" maxlength="254" required autocomplete="email"></label><label>Department<input name="department" maxlength="120" required></label><label>Designation<input name="designation" maxlength="120" required></label><label>Joining date<input name="joined_at" type="date" required></label><button class="primary">Save employee details</button><button class="secondary" type="button" data-cancel-employee-edit>Cancel</button></form><p class="muted" id="employeeEditHint">Choose Edit details for an employee to update their profile.</p>`);
  const passwordPanel=panel('Reset employee password',`<form id="employeePasswordForm" class="form-grid" hidden><input type="hidden" name="employee_id"><p class="muted full" id="employeePasswordHint"></p><label>New password (12+ characters)<input name="password" type="password" minlength="12" maxlength="256" autocomplete="new-password" required></label><button class="primary">Set new password</button><button class="secondary" type="button" data-cancel-password-reset>Cancel</button></form>`);
  html(panel('Add employee',addEmployeeForm)+loginForm+directory+editPanel+passwordPanel);
- handleForm('employeeForm','/api/manage/employee',()=>show('employees'));
+ const employeeForm=$('#employeeForm');
+ employeeForm.addEventListener('submit',async event=>{
+  event.preventDefault();
+  const submit=employeeForm.querySelector('button[type="submit"],button:not([type])');
+  submit.disabled=true;
+  try{
+   const result=await api('/api/manage/employee','POST',formData(employeeForm));
+   employeeForm.reset();
+   toast(`Employee added. Login ID: EMP-${result.id}`);
+   await show('employees');
+  }catch(error){toast(error.message)}
+  finally{submit.disabled=false}
+ });
  handleForm('employeeLoginForm','/api/manage/employee-account',()=>show('employees'));
  const editForm=$('#employeeEditForm'),passwordForm=$('#employeePasswordForm');
  $('#content').onclick=async event=>{
