@@ -64,8 +64,8 @@ Import this repository with the **repository root** as the Vercel project root. 
 
 - `FIREBASE_PROJECT_ID` — the intended Firebase project ID.
 - `FIREBASE_WEB_API_KEY`, `FIREBASE_AUTH_DOMAIN`, and `FIREBASE_WEB_APP_ID` — public Firebase Web App configuration used by client Authentication.
-- `FIREBASE_SERVICE_ACCOUNT_JSON` — service-account JSON for the server-side Firebase Admin SDK; grant only the required Auth, Firestore, and Storage object permissions.
-- `FIREBASE_STORAGE_BUCKET` — Firebase Storage bucket for admin-uploaded blog images. Local development uses the Storage emulator configured in `.env.example`; production uploads require a provisioned bucket and service-account Storage permissions.
+- `FIREBASE_SERVICE_ACCOUNT_JSON` — service-account JSON for the server-side Firebase Admin SDK; grant only the required Auth and Firestore permissions.
+- `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, and `CLOUDINARY_API_SECRET` — server-only credentials for admin blog image uploads. The Cloudinary free plan supports these uploads without a Firebase Storage billing account.
 - `PUBLIC_APP_ORIGIN` — the canonical HTTPS origin used for reset links; do not derive this from request headers.
 - `RESEND_API_KEY` — server-only Resend API key used to deliver enquiry verification codes.
 - `LEAD_OTP_SECRET` — server-only random secret of at least 32 characters used to protect verification codes and rate-limit identifiers.
@@ -74,7 +74,7 @@ Import this repository with the **repository root** as the Vercel project root. 
 - `GOOGLE_DRIVE_OWNER_EMAIL`, `GOOGLE_DRIVE_CLIENT_ID`, `GOOGLE_DRIVE_CLIENT_SECRET`, and `GOOGLE_DRIVE_REFRESH_TOKEN` — server-only credentials for the admin-owned Google Drive account. Authorize only the `drive.file` scope.
 - `GOOGLE_PICKER_API_KEY` and `GOOGLE_CLOUD_PROJECT_NUMBER` — Picker configuration; restrict the API key to the approved site origin.
 
-The local Firebase emulator command includes Auth, Firestore, and Storage. Blog cover images are JPEG, PNG, or WebP files up to 2 MB; uploads are stored as private Firebase Storage objects and served through Firebase download-token URLs.
+The local Firebase emulator command includes Auth, Firestore, and Storage. Blog cover images are JPEG, PNG, or WebP files up to 2 MB; new uploads are signed server-side and stored in Cloudinary. Previously saved Firebase Storage image URLs remain supported.
 
 The app links existing student Firebase accounts to Google only when both verified email addresses match. Admins must register each course folder before approving an enrollment. Drive permissions are direct `user`/`reader` grants with an expiry of at most one year; cancellation removes the stored permission ID and verifies it is absent. Never enable public or domain-wide access. Firestore client rules remain deny-by-default; enrollment and permission records are server-managed.
 

@@ -148,24 +148,14 @@ async function blogAdmin(){
  const d=await api('/api/manage/blog_posts');
  html(panel('Create or edit a blog post',`<form id="blogForm" class="form-grid"><input type="hidden" name="id"><label>Post title<input name="title" required maxlength="180"></label><label>URL slug<input name="slug" required maxlength="160" placeholder="example-post"></label><label>Category<input name="category" required maxlength="80" value="Cybersecurity"></label><label>Short summary<textarea name="excerpt" maxlength="500"></textarea></label><label class="full">Post content<textarea name="content" maxlength="20000" required></textarea></label><label>Publication status<select name="status"><option value="draft">Draft</option><option value="published">Published</option></select></label><label class="full">Cover image (JPEG, PNG, or WebP; up to 2 MB)<input name="image" type="file" accept="image/jpeg,image/png,image/webp"><input name="image_url" type="hidden"><span id="blogImagePreview" aria-live="polite"></span></label><button class="primary" type="submit">Save post</button><button class="secondary" id="cancelBlogEdit" type="button" hidden>Cancel edit</button></form>`)+panel('Blog posts',table(d.items,[['title','Title'],['slug','Slug'],['category','Category'],['status','Status'],['updated_at','Updated']],post=>`<div class="admin-row-actions"><button class="action" type="button" data-edit-blog="${post.id}">Edit</button>${post.status==='published'?`<a class="action" href="/blog.html?slug=${encodeURIComponent(post.slug)}" target="_blank" rel="noopener noreferrer">View</a>`:''}<button class="action danger" type="button" data-delete-blog="${post.id}">Delete</button></div>`)));
  const form=$('#blogForm'),cancel=$('#cancelBlogEdit'),imageInput=form.elements.namedItem('image'),imageUrlInput=form.elements.namedItem('image_url'),imagePreview=$('#blogImagePreview');
- let previewObjectUrl='';
- const showImagePreview=(src,objectUrl='')=>{
-  if(previewObjectUrl){URL.revokeObjectURL(previewObjectUrl);previewObjectUrl=''}
+ const showImagePreview=src=>{
   imagePreview.replaceChildren();
   if(!src)return;
-  previewObjectUrl=objectUrl;
   const image=document.createElement('img');
   image.src=src;
   image.alt='Selected blog cover preview';
   image.style.cssText='display:block;width:min(100%,360px);max-height:200px;object-fit:cover;border-radius:10px;margin-top:8px';
   imagePreview.append(image);
- };
- imageInput.onchange=()=>{
-  const file=imageInput.files[0];
-  if(!file){showImagePreview(imageUrlInput.value);return}
-  if(file.size>2*1024*1024){imageInput.value='';showImagePreview(imageUrlInput.value);toast('Image must be no larger than 2 MB');return}
-  const objectUrl=URL.createObjectURL(file);
-  showImagePreview(objectUrl,objectUrl);
  };
  const readImageFile=file=>new Promise((resolve,reject)=>{
   const reader=new FileReader();
@@ -173,6 +163,15 @@ async function blogAdmin(){
   reader.onerror=()=>reject(new Error('Could not read the selected image'));
   reader.readAsDataURL(file);
  });
+ imageInput.onchange=async()=>{
+  const file=imageInput.files[0];
+  if(!file){showImagePreview(imageUrlInput.value);return}
+  if(file.size>2*1024*1024){imageInput.value='';showImagePreview(imageUrlInput.value);toast('Image must be no larger than 2 MB');return}
+  try{
+   const imageData=await readImageFile(file);
+   if(imageInput.files[0]===file)showImagePreview(imageData);
+  }catch(error){imageInput.value='';showImagePreview(imageUrlInput.value);toast(error.message)}
+ };
  form.onsubmit=async event=>{
   event.preventDefault();
   const editing=Boolean(form.elements.namedItem('id').value),submit=form.querySelector('[type="submit"]');

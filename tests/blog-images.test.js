@@ -2,6 +2,7 @@
 
 const test = require('node:test');
 const assert = require('node:assert/strict');
+const crypto = require('node:crypto');
 const {
   MAX_BLOG_IMAGE_BYTES,
   parseBlogImageDataUrl,
@@ -28,39 +29,68 @@ test('blog image data URLs must be valid, supported, and within the size limit',
   });
 });
 
-test('blog image URLs accept Firebase Storage URLs and reject unsafe origins', () => {
+test('blog image URLs accept Firebase Storage and configured Cloudinary URLs', () => {
   assert.equal(
     validateBlogImageUrl('https://firebasestorage.googleapis.com/v0/b/example/o/blog%2Fimage.png?alt=media&token=token'),
     'https://firebasestorage.googleapis.com/v0/b/example/o/blog%2Fimage.png?alt=media&token=token'
   );
+  assert.equal(
+    validateBlogImageUrl('https://res.cloudinary.com/demo-cloud/image/upload/v123/blog/image.png', {
+      cloudName: 'demo-cloud'
+    }),
+    'https://res.cloudinary.com/demo-cloud/image/upload/v123/blog/image.png'
+  );
+  assert.throws(() => validateBlogImageUrl('https://res.cloudinary.com/other-cloud/image/upload/image.png', {
+    cloudName: 'demo-cloud'
+  }), {
+    message: 'Blog images must be uploaded to Firebase Storage or Cloudinary'
+  });
   assert.throws(() => validateBlogImageUrl('javascript:alert(1)'), {
-    message: 'Blog images must be uploaded to Firebase Storage'
+    message: 'Blog images must be uploaded to Firebase Storage or Cloudinary'
   });
   assert.throws(() => validateBlogImageUrl('https://example.test/image.png'), {
-    message: 'Blog images must be uploaded to Firebase Storage'
+    message: 'Blog images must be uploaded to Firebase Storage or Cloudinary'
   });
 });
 
-test('blog uploads use generated Storage objects and private download tokens', async () => {
-  let saved;
-  const bucket = {
-    file(name) {
+test('blog uploads send signed requests to Cloudinary and return its secure URL', async () => {
+  let request;
+  const credentials = { cloudName: 'demo-cloud', apiKey: 'test-key', apiSecret: 'test-secret' };
+  const imageUrl = await uploadBlogImage(`data:image/png;base64,${onePixelPng.toString('base64')}`, {
+    ...credentials,
+    fetch: async (url, options) => {
+      request = { url, options };
       return {
-        async save(buffer, options) {
-          saved = { name, buffer, options };
-        }
+        ok: true,
+        json: async () => ({
+          secure_url: 'https://res.cloudinary.com/demo-cloud/image/upload/v123/blog/test-image.png'
+        })
       };
     }
-  };
-  const imageUrl = await uploadBlogImage(null, `data:image/png;base64,${onePixelPng.toString('base64')}`, {
-    bucketName: 'example.appspot.com',
-    bucket
   });
 
-  assert.match(saved.name, /^blog\/[0-9a-f-]+\.png$/);
-  assert.deepEqual(saved.buffer, onePixelPng);
-  assert.equal(saved.options.resumable, false);
-  assert.equal(saved.options.metadata.contentType, 'image/png');
-  assert.match(saved.options.metadata.metadata.firebaseStorageDownloadTokens, /^[0-9a-f-]{36}$/);
-  assert.match(imageUrl, /^https:\/\/firebasestorage\.googleapis\.com\/v0\/b\/example\.appspot\.com\/o\/blog%2F.+\?alt=media&token=/);
+  assert.equal(request.url, 'https://api.cloudinary.com/v1_1/demo-cloud/image/upload');
+  assert.equal(request.options.method, 'POST');
+  const fields = Object.fromEntries(request.options.body.entries());
+  assert.equal(fields.api_key, credentials.apiKey);
+  assert.equal(fields.folder, 'blog');
+  assert.match(fields.public_id, /^[0-9a-f-]{36}$/);
+  assert.match(fields.file, /^data:image\/png;base64,/);
+  const params = { folder: fields.folder, public_id: fields.public_id, timestamp: fields.timestamp };
+  const expectedSignature = crypto.createHash('sha1')
+    .update(`${Object.keys(params).sort().map(key => `${key}=${params[key]}`).join('&')}${credentials.apiSecret}`)
+    .digest('hex');
+  assert.equal(fields.signature, expectedSignature);
+  assert.equal(imageUrl, 'https://res.cloudinary.com/demo-cloud/image/upload/v123/blog/test-image.png');
+});
+
+test('blog uploads report missing Cloudinary credentials', async () => {
+  await assert.rejects(uploadBlogImage(`data:image/png;base64,${onePixelPng.toString('base64')}`, {
+    cloudName: '',
+    apiKey: '',
+    apiSecret: ''
+  }), {
+    status: 503,
+    message: 'Blog image uploads are not configured. Set the Cloudinary environment variables.'
+  });
 });
