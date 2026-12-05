@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="script-src 'self' https://www.gstatic.com https://apis.google.com; object-src 'none'; base-uri 'self'">
 <meta name="robots" content="noindex,nofollow">
 <title>Employee Workspace | Hackademic</title>
 <meta name="description" content="Sign in to your Hackademic employee workspace to view and update assigned tasks.">
@@ -47,6 +48,7 @@
   <nav class="rail-nav" aria-label="Employee workspace">
    <button type="button" data-view="overview" aria-current="page"><span class="nav-icon" aria-hidden="true">▦</span>Overview</button>
    <button type="button" data-view="tasks"><span class="nav-icon" aria-hidden="true">✓</span>My tasks<span class="nav-count" id="openTaskCount"></span></button>
+   <button type="button" data-view="leave"><span class="nav-icon" aria-hidden="true">▣</span>Apply for leave</button>
   </nav>
   <div class="rail-bottom">
    <div class="employee-code"><span class="eyebrow">EMPLOYEE ID</span><strong id="employeeCode"></strong></div>
@@ -91,10 +93,20 @@
     <p class="task-result-count" id="taskResultCount" aria-live="polite"></p>
     <div class="task-list" id="taskList"></div>
    </section>
+   <section data-page="leave" hidden>
+    <div class="page-heading"><div><span class="eyebrow">TIME OFF</span><h2>Apply for leave</h2><p>Your manager reviews requests and forwards them to an administrator for a final decision.</p></div></div>
+    <form id="leaveForm" class="task-update">
+     <label>From<input type="date" name="from_date" required></label>
+     <label>To<input type="date" name="to_date" required></label>
+     <label class="full">Reason<textarea name="reason" maxlength="500" required></textarea></label>
+     <button class="button button-primary" type="submit">Submit leave request</button>
+    </form>
+    <div class="task-list" id="leaveRequests" aria-live="polite"></div>
+   </section>
   </main>
  </div>
 </div>
 <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
-<script src="/employee.js" defer></script>
+<script type="module" src="/employee.js"></script>
 </body>
 </html>

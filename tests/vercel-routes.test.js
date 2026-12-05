@@ -77,8 +77,24 @@ test('public site footers link to employee sign-in', () => {
   for (const filename of fs.readdirSync(publicDir).filter(name => name.endsWith('.html'))) {
     const html = fs.readFileSync(path.join(publicDir, filename), 'utf8');
     if (html.includes('>Manager Panel</a>')) {
-      assert.ok(html.includes('href="/employee.html">Employee Login</a>'), filename + ' employee footer link');
+      assert.match(html, /href="\/portal\.html\?workspace=manager">Manager Panel<\/a>/, `${filename} manager workspace link`);
+      assert.match(html, /href="\/employee\.html">Employee Login<\/a>/, `${filename} employee footer link`);
     }
+    if (html.includes('>Admin Login</a>')) {
+      assert.match(html, /href="\/portal\.html\?workspace=admin">Admin Login<\/a>/, `${filename} admin workspace link`);
+    }
+  }
+});
+
+test('admin, manager, and employee pages block inline scripts with a strict CSP policy', () => {
+  const publicDir = path.join(__dirname, '..', 'public');
+  for (const filename of ['portal.html', 'employee.html']) {
+    const html = fs.readFileSync(path.join(publicDir, filename), 'utf8');
+    const policy = html.match(/<meta http-equiv="Content-Security-Policy" content="([^"]+)">/);
+    assert.ok(policy, `${filename} declares a panel-specific CSP`);
+    assert.match(policy[1], /script-src 'self'/);
+    assert.doesNotMatch(policy[1], /unsafe-inline/);
+    assert.match(policy[1], /object-src 'none'/);
   }
 });
 
@@ -128,8 +144,8 @@ test('health and static pages work without Firebase Admin credentials', async ()
     await page({ method: 'GET', url: '/api/page?path=index.html' }, html);
     assert.equal(html.statusCode, 200);
     assert.match(html.body, /<html/i);
-    assert.match(html.body, /<meta property="og:site_name" content="HACKADEMIC \| Learn\. Build\. Innovate\. Grow">/);
-    assert.match(html.body, /"@type":"WebSite","name":"HACKADEMIC \| Learn\. Build\. Innovate\. Grow","alternateName":"HACKADEMIC"/);
+    assert.match(html.body, /<meta property="og:site_name" content="HACKADEMIC PVT LTD">/);
+    assert.match(html.body, /"@type":"WebSite","name":"HACKADEMIC PVT LTD"/);
 
     const portal = responseRecorder();
     await page({ method: 'GET', url: '/api/page?path=portal.html' }, portal);

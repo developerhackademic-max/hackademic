@@ -202,10 +202,24 @@ test('Firebase-backed website APIs work with Auth and Firestore emulators', {
     const clientSession = await json('/api/auth/session', postBody({ idToken: clientCredential.idToken }));
     assert.equal(clientSession.response.status, 200);
     assert.equal(clientSession.data.user.role, 'student');
+    const wrongWorkspaceSession = await json('/api/auth/session', postBody({
+      idToken: clientCredential.idToken, expectedRole: 'hr'
+    }));
+    assert.equal(wrongWorkspaceSession.response.status, 403);
     assert.equal((await json('/api/auth/config')).response.status, 200);
     const admin = signedIn.admin;
     const manager = signedIn.hr;
     const student = signedIn.student;
+    const [adminDashboard, managerDashboard] = await Promise.all([
+      json('/api/dashboard', { headers: admin.headers }),
+      json('/api/dashboard', { headers: manager.headers })
+    ]);
+    assert.equal(adminDashboard.response.status, 200);
+    assert.equal(managerDashboard.response.status, 200);
+    assert.deepEqual(Object.keys(managerDashboard.data.stats).sort(), ['employees', 'enquiries', 'pendingLeaves']);
+    assert.deepEqual(Object.keys(adminDashboard.data.stats).sort(), [
+      'applications', 'blogPosts', 'certificates', 'courses', 'services', 'teamMembers'
+    ]);
     const unauthorized = await json('/api/manage/users', { headers: student.headers });
     assert.equal(unauthorized.response.status, 403);
 
@@ -451,6 +465,46 @@ test('Firebase-backed website APIs work with Auth and Firestore emulators', {
     assert.equal(taskUpdate.response.status, 200);
     assert.equal(taskUpdate.data.status, 'completed');
     assert.equal((await firestore.collection('tasks').doc(String(task.data.id)).get()).data().progress, 100);
+    const invalidLeave = await json('/api/my/leave', send(employeeAccount.headers, {
+      from_date: '2027-02-30', to_date: '2027-03-02', reason: 'Invalid date test'
+    }));
+    assert.equal(invalidLeave.response.status, 400);
+    const leaveRequest = await json('/api/my/leave', send(employeeAccount.headers, {
+      employee_id: employeeCreated.data.id + 1000,
+      from_date: '2027-02-01', to_date: '2027-02-02', reason: 'Emulator leave request'
+    }));
+    assert.equal(leaveRequest.response.status, 201);
+    assert.equal(leaveRequest.data.status, 'pending');
+    const employeeLeaveRequests = await json('/api/my/leave_requests', {
+      headers: employeeAccount.headers
+    });
+    assert.equal(employeeLeaveRequests.response.status, 200);
+    assert.equal(employeeLeaveRequests.data.items.length, 1);
+    assert.equal(Number(employeeLeaveRequests.data.items[0].employee_id), employeeCreated.data.id);
+    const deniedManagerDecision = await json('/api/manage/update', send(manager.headers, {
+      table: 'leave_requests', id: leaveRequest.data.id, status: 'approved'
+    }));
+    assert.equal(deniedManagerDecision.response.status, 403);
+    const deniedEarlyAdminDecision = await json('/api/manage/update', send(admin.headers, {
+      table: 'leave_requests', id: leaveRequest.data.id, status: 'approved'
+    }));
+    assert.equal(deniedEarlyAdminDecision.response.status, 409);
+    const forwardedLeave = await json('/api/manage/update', send(manager.headers, {
+      table: 'leave_requests', id: leaveRequest.data.id, status: 'forwarded'
+    }));
+    assert.equal(forwardedLeave.response.status, 200);
+    const deniedManagerFinalDecision = await json('/api/manage/update', send(manager.headers, {
+      table: 'leave_requests', id: leaveRequest.data.id, status: 'approved'
+    }));
+    assert.equal(deniedManagerFinalDecision.response.status, 403);
+    const approvedLeave = await json('/api/manage/update', send(admin.headers, {
+      table: 'leave_requests', id: leaveRequest.data.id, status: 'approved'
+    }));
+    assert.equal(approvedLeave.response.status, 200);
+    const finalLeaveRequests = await json('/api/my/leave_requests', {
+      headers: employeeAccount.headers
+    });
+    assert.equal(finalLeaveRequests.data.items[0].status, 'approved');
 
     const seo = await json('/api/manage/seo', { headers: admin.headers });
     assert.equal(seo.response.status, 200);

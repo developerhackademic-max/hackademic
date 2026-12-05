@@ -76,6 +76,12 @@ Import this repository with the **repository root** as the Vercel project root. 
 
 The local Firebase emulator command includes Auth, Firestore, and Storage. Blog cover images are JPEG, PNG, or WebP files up to 2 MB; new uploads are signed server-side and stored in Cloudinary. Previously saved Firebase Storage image URLs remain supported.
 
+## Employee workspace
+
+The employee portal is available locally at `http://127.0.0.1:3000/employee.html`. Admins create each employee's account and initial password in the admin panel; the employee ID shown in the directory (for example, `EMP/HACK/2806-001`) is the username used at sign-in. Employees can view and update their assigned tasks and submit leave requests. Managers forward leave requests to administrators, who make the final decision. Admin, manager, student, instructor, and employee workspaces sign out after 60 seconds without activity.
+
+For production, add `emp.hackademic.in` as a domain on the same Vercel project and configure its DNS using Vercel's domain instructions. The Vercel proxy routes that hostname's root to the employee workspace. Domain registration, DNS, and deployment settings are not changed by this code.
+
 The app links existing student Firebase accounts to Google only when both verified email addresses match. Admins must register each course folder before approving an enrollment. Drive permissions are direct `user`/`reader` grants with an expiry of at most one year; cancellation removes the stored permission ID and verifies it is absent. Never enable public or domain-wide access. Firestore client rules remain deny-by-default; enrollment and permission records are server-managed.
 
 No Drive credentials, cloud resources, Vercel settings, billing plans, DNS, production data, or deployment were changed for this local implementation. Google OAuth provider setup, Drive OAuth consent/refresh-token creation, staging configuration, and any deployment require separate approval.
@@ -90,9 +96,3 @@ No Drive credentials, cloud resources, Vercel settings, billing plans, DNS, prod
 - `db.js` and `scripts/demo.js` remain for legacy backup/import preparation only. `npm run demo` seeds a local SQLite source database; it does not seed the live website.
 - The SQLite backup is retained at `data/hackademic-before-firebase-20261124.db` and is Git-ignored. Do not delete it.
 - Admin-managed SEO records are stored in Firestore. The deployed static HTML still ships its checked-in metadata; dynamic per-page metadata rendering and sitemap/robots rewrites need verification before production.
-
-## Employee workspace
-
-The employee portal is available locally at `http://127.0.0.1:3000/employee.html`. Admins create each employee's account and initial password in the admin panel; the employee ID shown in the directory (`EMP-<ID>`) is the username used at sign-in. Employees can view and update only their own assigned tasks.
-
-For production, add `emp.hackademic.in` as a domain on the same Vercel project and configure its DNS using Vercel's domain instructions. The Vercel proxy routes that hostname's root to the employee workspace. Domain registration, DNS, and deployment settings are not changed by this code.

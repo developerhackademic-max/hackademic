@@ -3,7 +3,13 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const { Readable } = require('node:stream');
-const { findUserSnapshot, readJson, signIn } = require('../lib/firebase-runtime');
+const {
+  createSessionFromIdToken,
+  findUserSnapshot,
+  readJson,
+  requestPasswordReset,
+  signIn
+} = require('../lib/firebase-runtime');
 
 test('JSON body limits apply to parsed and streamed request bodies', async () => {
   assert.deepEqual(await readJson({ body: { ok: true } }, 20), { ok: true });
@@ -106,4 +112,100 @@ test('profile lookup falls back to auth UID when the legacy ID claim points else
 
   assert.equal(queriedUid, 'director-auth-uid');
   assert.equal(snapshot, matchingProfile);
+});
+
+test('panel session creation enforces the requested admin or manager role', async () => {
+  function fixture(role) {
+    let sessionCreated = false;
+    const response = {
+      headers: {},
+      getHeader(name) { return this.headers[name]; },
+      setHeader(name, value) { this.headers[name] = value; }
+    };
+    const auth = {
+      verifyIdToken: async () => ({ uid: 'panel-user', legacyUserId: 7 }),
+      createSessionCookie: async () => {
+        sessionCreated = true;
+        return 'panel-session';
+      }
+    };
+    const firestore = {
+      collection(name) {
+        assert.equal(name, 'users');
+        return {
+          doc(id) {
+            assert.equal(id, '7');
+            return {
+              get: async () => ({
+                exists: true,
+                id: '7',
+                data: () => ({
+                  id: 7,
+                  auth_uid: 'panel-user',
+                  active: true,
+                  email: 'panel@example.test',
+                  name: 'Panel User',
+                  role
+                })
+              })
+            };
+          }
+        };
+      }
+    };
+    return { response, auth, firestore, sessionCreated: () => sessionCreated };
+  }
+
+  const admin = fixture('admin');
+  await assert.rejects(
+    createSessionFromIdToken(admin.response, admin.auth, admin.firestore, {
+      idToken: 'valid-token',
+      expectedRole: 'hr'
+    }),
+    { status: 403, message: 'This account does not have access to the selected workspace' }
+  );
+  assert.equal(admin.sessionCreated(), false);
+
+  const manager = fixture('hr');
+  const session = await createSessionFromIdToken(manager.response, manager.auth, manager.firestore, {
+    idToken: 'valid-token',
+    expectedRole: 'hr'
+  });
+  assert.equal(session.user.role, 'hr');
+  assert.equal(manager.sessionCreated(), true);
+});
+
+test('emulator password resets return a local reset link', async t => {
+  const env = {
+    FIREBASE_WEB_API_KEY: process.env.FIREBASE_WEB_API_KEY,
+    FIREBASE_AUTH_EMULATOR_HOST: process.env.FIREBASE_AUTH_EMULATOR_HOST,
+    PUBLIC_APP_ORIGIN: process.env.PUBLIC_APP_ORIGIN
+  };
+  const originalFetch = global.fetch;
+  t.after(() => {
+    for (const [key, value] of Object.entries(env)) {
+      if (value === undefined) delete process.env[key];
+      else process.env[key] = value;
+    }
+    global.fetch = originalFetch;
+  });
+
+  process.env.FIREBASE_WEB_API_KEY = 'fake-api-key';
+  process.env.FIREBASE_AUTH_EMULATOR_HOST = '127.0.0.1:9099';
+  process.env.PUBLIC_APP_ORIGIN = 'http://127.0.0.1:3000';
+  global.fetch = async () => new Response(JSON.stringify({ oobCode: 'local-reset-code' }), {
+    status: 200,
+    headers: { 'Content-Type': 'application/json' }
+  });
+
+  const result = await requestPasswordReset({}, { email: 'admin@example.test' });
+
+  assert.equal(
+    result.resetUrl,
+    'http://127.0.0.1:3000/reset-password.html?mode=resetPassword&oobCode=local-reset-code'
+  );
+
+  delete process.env.FIREBASE_AUTH_EMULATOR_HOST;
+  const productionResult = await requestPasswordReset({}, { email: 'admin@example.test' });
+  assert.equal(productionResult.resetUrl, undefined);
 });

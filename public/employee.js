@@ -1,9 +1,11 @@
+import { startIdleSession } from './idle-session.js';
+
 (()=>{
  const $=selector=>document.querySelector(selector);
  const escapeHtml=value=>String(value??'').replace(/[&<>"']/g,char=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
  const loginView=$('#loginView'),app=$('#app'),loginForm=$('#loginForm'),loginMessage=$('#loginMessage');
  const toastElement=$('#toast');
- let csrf='',user=null,employee=null,tasks=[],view='overview',filter='open',toastTimer;
+ let csrf='',user=null,employee=null,tasks=[],view='overview',filter='open',toastTimer,stopIdleSession=null;
 
  function showToast(message){
   toastElement.textContent=message;
@@ -17,6 +19,13 @@
   loginView.hidden=false;
   loginMessage.textContent=message;
   loginMessage.hidden=!message;
+ }
+
+ async function logoutAfterInactivity(){
+  try{await api('/api/auth/logout','POST',{})}
+  catch(error){stopIdleSession=null;csrf='';user=null;employee=null;showLogin(`Automatic sign-out could not complete: ${error.message}`);return}
+  if(stopIdleSession)stopIdleSession();
+  stopIdleSession=null;csrf='';user=null;employee=null;tasks=[];loginForm.reset();showLogin('Signed out after one minute of inactivity.');
  }
 
  async function api(url,method='GET',data){
@@ -147,10 +156,21 @@
    if(button.dataset.view===view)button.setAttribute('aria-current','page');
    else button.removeAttribute('aria-current');
   });
-  $('#pageTitle').textContent=view==='tasks'?'My tasks':'Overview';
+  $('#pageTitle').textContent=view==='tasks'?'My tasks':view==='leave'?'Leave request':'Overview';
   $('#rail').classList.remove('rail-open');
   $('#menuToggle').setAttribute('aria-expanded','false');
   if(view==='tasks')renderTasks();
+  if(view==='leave')loadLeaveRequests();
+ }
+
+ async function loadLeaveRequests(){
+  const container=$('#leaveRequests');
+  container.innerHTML='<div class="empty-state">Loading your leave requests…</div>';
+  try{
+   const data=await api('/api/my/leave_requests');
+   const statusLabel={pending:'Awaiting manager review',forwarded:'Forwarded to admin',approved:'Approved',rejected:'Rejected'};
+   container.innerHTML=data.items.length?data.items.map(item=>`<article class="task-card"><div class="task-card-head"><h3>${escapeHtml(item.from_date)} – ${escapeHtml(item.to_date)}</h3><span class="task-state">${escapeHtml(statusLabel[item.status]||item.status)}</span></div><p class="task-description">${escapeHtml(item.reason)}</p></article>`).join(''):'<div class="empty-state">You have not submitted any leave requests.</div>';
+  }catch(error){container.innerHTML=`<div class="empty-state">${escapeHtml(error.message)}</div>`}
  }
 
  function renderFilters(){
@@ -168,6 +188,8 @@
   renderProfile();
   renderOverview();
   renderFilters();
+  if(stopIdleSession)stopIdleSession();
+  stopIdleSession=startIdleSession(logoutAfterInactivity);
   setView(view);
  }
 
@@ -201,6 +223,18 @@
   renderTasks();
  });
  $('#taskSearch').addEventListener('input',renderTasks);
+ $('#leaveForm').addEventListener('submit',async event=>{
+  event.preventDefault();
+  const form=event.currentTarget,button=form.querySelector('button[type="submit"]');
+  button.disabled=true;
+  try{
+   await api('/api/my/leave','POST',Object.fromEntries(new FormData(form)));
+   form.reset();
+   showToast('Leave request submitted to your manager');
+   await loadLeaveRequests();
+  }catch(error){showToast(error.message)}
+  finally{button.disabled=false}
+ });
  $('#taskList').addEventListener('submit',async event=>{
   const form=event.target.closest('[data-task-update]');
   if(!form)return;
@@ -229,7 +263,7 @@
  $('#signOut').addEventListener('click',async()=>{
   const button=$('#signOut');
   button.disabled=true;
-  try{await api('/api/auth/logout','POST',{});csrf='';user=null;tasks=[];employee=null;loginForm.reset();showLogin();showToast('Signed out')}
+  try{await api('/api/auth/logout','POST',{});if(stopIdleSession)stopIdleSession();stopIdleSession=null;csrf='';user=null;tasks=[];employee=null;loginForm.reset();showLogin();showToast('Signed out')}
   catch(error){showToast(error.message)}
   finally{button.disabled=false}
  });

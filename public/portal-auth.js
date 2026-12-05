@@ -36,12 +36,14 @@ async function clientAuth() {
   return authPromise;
 }
 
-async function createPortalSession(user) {
+async function createPortalSession(user, expectedRole) {
+  const body = { idToken: await user.getIdToken() };
+  if (expectedRole) body.expectedRole = expectedRole;
   const response = await fetch('/api/auth/session', {
     method: 'POST',
     credentials: 'same-origin',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ idToken: await user.getIdToken() })
+    body: JSON.stringify(body)
   });
   const result = await response.json();
   if (!response.ok) throw new Error(result.error || 'Could not start your portal session');
@@ -63,7 +65,7 @@ async function linkProviderToSession(user, csrf) {
 export const portalAuth = {
   initialize: clientAuth,
 
-  async signIn(email, password) {
+  async signIn(email, password, expectedRole) {
     const auth = await clientAuth();
     let credential;
     try {
@@ -85,7 +87,7 @@ export const portalAuth = {
       credential = await signInWithEmailAndPassword(auth, email, password);
     }
     try {
-      return await createPortalSession(credential.user);
+      return await createPortalSession(credential.user, expectedRole);
     } catch (error) {
       await signOut(auth);
       throw error;

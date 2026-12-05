@@ -73,6 +73,7 @@ function staticFile(request, response) {
       return;
     }
     const extension = path.extname(filename).toLowerCase();
+    const isWorkspacePage = ['portal.html', 'employee.html'].includes(path.basename(filename).toLowerCase());
     if (extension === '.html' && process.env.FIREBASE_PROJECT_ID) {
       try {
         const { firestore } = firebase();
@@ -85,11 +86,15 @@ function staticFile(request, response) {
         return;
       }
     }
-    response.writeHead(200, {
+    const headers = {
       'Content-Type': contentTypes[extension] || 'application/octet-stream',
       'X-Content-Type-Options': 'nosniff',
-      'Content-Security-Policy': "default-src 'self' https://fonts.googleapis.com https://fonts.gstatic.com; img-src 'self' data: https://firebasestorage.googleapis.com https://res.cloudinary.com https://*.googleusercontent.com http://127.0.0.1:9199; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://fonts.gstatic.com https://apis.google.com; font-src 'self' https://fonts.gstatic.com; script-src 'self' 'unsafe-inline' https://www.gstatic.com https://apis.google.com; connect-src 'self' https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://www.googleapis.com https://accounts.google.com https://oauth2.googleapis.com http://127.0.0.1:9099 http://localhost:9099; frame-src https://accounts.google.com https://drive.google.com https://docs.google.com https://*.firebaseapp.com https://www.google.com https://maps.google.com; object-src 'none'; base-uri 'self'; frame-ancestors 'none'"
-    });
+        'Content-Security-Policy': isWorkspacePage
+          ? "default-src 'self' https://fonts.googleapis.com https://fonts.gstatic.com; img-src 'self' data: https://firebasestorage.googleapis.com https://res.cloudinary.com https://*.googleusercontent.com http://127.0.0.1:9199; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://fonts.gstatic.com https://apis.google.com; font-src 'self' https://fonts.gstatic.com; script-src 'self' https://www.gstatic.com https://apis.google.com; connect-src 'self' https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://www.googleapis.com https://accounts.google.com https://oauth2.googleapis.com http://127.0.0.1:9099 http://localhost:9099; frame-src https://accounts.google.com https://drive.google.com https://docs.google.com https://*.firebaseapp.com https://www.google.com https://maps.google.com; object-src 'none'; base-uri 'self'; frame-ancestors 'none'"
+          : "default-src 'self' https://fonts.googleapis.com https://fonts.gstatic.com; img-src 'self' data: https://firebasestorage.googleapis.com https://res.cloudinary.com https://*.googleusercontent.com http://127.0.0.1:9199; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://fonts.gstatic.com https://apis.google.com; font-src 'self' https://fonts.gstatic.com; script-src 'self' 'unsafe-inline' https://www.gstatic.com https://apis.google.com; connect-src 'self' https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://www.googleapis.com https://accounts.google.com https://oauth2.googleapis.com http://127.0.0.1:9099 http://localhost:9099; frame-src https://accounts.google.com https://drive.google.com https://docs.google.com https://*.firebaseapp.com https://www.google.com https://maps.google.com; object-src 'none'; base-uri 'self'; frame-ancestors 'none'"
+    };
+    if (isWorkspacePage) headers['Cache-Control'] = 'no-store';
+    response.writeHead(200, headers);
     if (request.method === 'HEAD') response.end();
     else response.end(content);
   });
