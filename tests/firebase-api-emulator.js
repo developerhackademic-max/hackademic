@@ -397,6 +397,7 @@ test('Firebase-backed website APIs work with Auth and Firestore emulators', {
       joined_at: '2026-01-10', password: 'EmployeePassword!2026'
     }));
     assert.equal(employeeCreated.response.status, 201);
+    assert.equal(employeeCreated.data.employee_code, `EMP/HACK/2806-${String(employeeCreated.data.id).padStart(3, '0')}`);
     const disabledLogin = await json('/api/manage/employee-login', send(manager.headers, {
       employee_id: employeeCreated.data.id, active: false
     }));
@@ -409,6 +410,10 @@ test('Firebase-backed website APIs work with Auth and Firestore emulators', {
       employee_id: employeeCreated.data.id, active: true
     }));
     assert.equal(enabledLogin.response.status, 200);
+    const formattedEmployeeLogin = await json('/api/employee/login', postBody({
+      employee_id: employeeCreated.data.employee_code, password: 'EmployeePassword!2026'
+    }));
+    assert.equal(formattedEmployeeLogin.response.status, 200);
     const updatedEmployeeEmail = `updated-employee-${Date.now()}@example.test`;
     const updatedEmployee = await json('/api/manage/employee-update', send(manager.headers, {
       employee_id: employeeCreated.data.id, name: 'Updated Emulator Employee',
@@ -427,6 +432,7 @@ test('Firebase-backed website APIs work with Auth and Firestore emulators', {
     const employeeRecord = await json('/api/manage/employees', { headers: manager.headers });
     const editedEmployee = employeeRecord.data.items.find(item => Number(item.id) === employeeCreated.data.id);
     assert.equal(editedEmployee.email, updatedEmployeeEmail);
+    assert.equal(editedEmployee.employee_code, employeeCreated.data.employee_code);
     const employeeAccount = await login(editedEmployee.email, 'UpdatedEmployeePassword!2026');
     const deniedTaskList = await json('/api/manage/tasks', { headers: manager.headers });
     assert.equal(deniedTaskList.response.status, 403);
@@ -437,6 +443,8 @@ test('Firebase-backed website APIs work with Auth and Firestore emulators', {
     assert.equal(task.response.status, 201);
     const myTasks = await json('/api/my/tasks', { headers: employeeAccount.headers });
     assert.equal(myTasks.data.items.length, 1);
+    const employeeProfile = await json('/api/my/profile', { headers: employeeAccount.headers });
+    assert.equal(employeeProfile.data.employee.employee_code, employeeCreated.data.employee_code);
     const taskUpdate = await json('/api/my/task', send(employeeAccount.headers, {
       id: task.data.id, status: 'completed', progress: 100
     }));

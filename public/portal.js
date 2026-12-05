@@ -246,11 +246,10 @@ async function employees(){
  const missing=d.items.filter(employee=>employee.login_status==='missing');
  const rows=d.items.map(employee=>({
   ...employee,
-  employee_code:`EMP-${employee.id}`,
   login:employee.login_status==='enabled'?'Enabled':employee.login_status==='disabled'?'Disabled':employee.login_status==='missing'?'Not configured':'Email in use'
  }));
- const loginForm=missing.length?panel('Create login for existing employee',`<form id="employeeLoginForm" class="form-grid"><label>Employee<select name="employee_id" required>${missing.map(employee=>`<option value="${employee.id}">EMP-${employee.id} · ${esc(employee.name)} — ${esc(employee.email)}</option>`).join('')}</select></label><label>Initial password (12+ characters)<input name="password" type="password" minlength="12" autocomplete="new-password" required></label><button class="primary full">Create employee login</button></form>`):'';
- const addEmployeeForm=`${form('employeeForm',[['name','Full name'],['email','Email','email'],['department','Department'],['designation','Designation'],['joined_at','Joining date','date'],['password','Initial password (12+ characters)','password']])}<p class="muted">An employee ID is assigned automatically. Share the EMP-ID and initial password with the employee after saving.</p>`;
+ const loginForm=missing.length?panel('Create login for existing employee',`<form id="employeeLoginForm" class="form-grid"><label>Employee<select name="employee_id" required>${missing.map(employee=>`<option value="${employee.id}">${esc(employee.employee_code)} · ${esc(employee.name)} — ${esc(employee.email)}</option>`).join('')}</select></label><label>Initial password (12+ characters)<input name="password" type="password" minlength="12" autocomplete="new-password" required></label><button class="primary full">Create employee login</button></form>`):'';
+ const addEmployeeForm=`${form('employeeForm',[['name','Full name'],['email','Email','email'],['department','Department'],['designation','Designation'],['joined_at','Joining date','date'],['password','Initial password (12+ characters)','password']])}<p class="muted">An employee ID is assigned automatically. Share the formatted employee ID and initial password with the employee after saving.</p>`;
  const directory=panel('Employee directory',table(rows,[['employee_code','Employee ID'],['name','Name'],['email','Email'],['department','Department'],['designation','Designation'],['login','Login'],['status','Status']],employee=>`<div class="btnline"><button class="action" type="button" data-edit-employee="${employee.id}">Edit details</button>${employee.login_status==='enabled'||employee.login_status==='disabled'?`<button class="secondary" type="button" data-toggle-employee-login="${employee.id}" data-active="${employee.login_status==='enabled'}">${employee.login_status==='enabled'?'Deactivate login':'Activate login'}</button>`:''}${employee.login_status==='enabled'||employee.login_status==='disabled'?`<button class="secondary" type="button" data-reset-employee-password="${employee.id}">Reset password</button>`:''}</div>`));
  const editPanel=panel('Edit employee details',`<form id="employeeEditForm" class="form-grid" hidden><input type="hidden" name="employee_id"><label>Full name<input name="name" maxlength="100" required></label><label>Email<input name="email" type="email" maxlength="254" required autocomplete="email"></label><label>Department<input name="department" maxlength="120" required></label><label>Designation<input name="designation" maxlength="120" required></label><label>Joining date<input name="joined_at" type="date" required></label><button class="primary">Save employee details</button><button class="secondary" type="button" data-cancel-employee-edit>Cancel</button></form><p class="muted" id="employeeEditHint">Choose Edit details for an employee to update their profile.</p>`);
  const passwordPanel=panel('Reset employee password',`<form id="employeePasswordForm" class="form-grid" hidden><input type="hidden" name="employee_id"><p class="muted full" id="employeePasswordHint"></p><label>New password (12+ characters)<input name="password" type="password" minlength="12" maxlength="256" autocomplete="new-password" required></label><button class="primary">Set new password</button><button class="secondary" type="button" data-cancel-password-reset>Cancel</button></form>`);
@@ -263,7 +262,7 @@ async function employees(){
   try{
    const result=await api('/api/manage/employee','POST',formData(employeeForm));
    employeeForm.reset();
-   toast(`Employee added. Login ID: EMP-${result.id}`);
+   toast(`Employee added. Login ID: ${result.employee_code}`);
    await show('employees');
   }catch(error){toast(error.message)}
   finally{submit.disabled=false}
@@ -288,7 +287,7 @@ async function employees(){
    const employee=d.items.find(item=>Number(item.id)===Number(resetButton.dataset.resetEmployeePassword));
    if(!employee)return;
    passwordForm.elements.namedItem('employee_id').value=employee.id;
-   $('#employeePasswordHint').textContent=`Set a new password for EMP-${employee.id} · ${employee.name}. The current password cannot be viewed.`;
+   $('#employeePasswordHint').textContent=`Set a new password for ${employee.employee_code} · ${employee.name}. The current password cannot be viewed.`;
    passwordForm.hidden=false;passwordForm.elements.namedItem('password').value='';
    passwordForm.scrollIntoView({behavior:'smooth',block:'start'});return;
   }

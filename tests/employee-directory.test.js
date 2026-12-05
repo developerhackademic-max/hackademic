@@ -17,8 +17,8 @@ test('employee directory tolerates missing emails and matches normalized address
   );
 
   assert.deepEqual(items, [
-    { id: 1, name: 'Employee', email: ' Worker@Example.test ', login_status: 'enabled' },
-    { id: 2, name: 'No email', email: null, login_status: 'missing' }
+    { id: 1, name: 'Employee', email: ' Worker@Example.test ', employee_code: 'EMP/HACK/2806-001', login_status: 'enabled' },
+    { id: 2, name: 'No email', email: null, employee_code: 'EMP/HACK/2806-002', login_status: 'missing' }
   ]);
 });
 
@@ -29,6 +29,15 @@ test('employee email used by another role is reported as a conflict', () => {
   );
 
   assert.equal(item.login_status, 'conflict');
+});
+
+test('employee directory gives existing and future employee records formatted IDs', () => {
+  const items = employeeDirectory(
+    [{ id: 1000, email: 'future@example.test' }],
+    []
+  );
+
+  assert.equal(items[0].employee_code, 'EMP/HACK/2806-1000');
 });
 
 test('inactive employee accounts are shown as disabled logins', () => {

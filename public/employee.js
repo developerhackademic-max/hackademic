@@ -67,7 +67,7 @@
  const statusLabel=status=>({pending:'Pending',in_progress:'In progress',completed:'Completed'}[status]||'Pending');
  const priorityLabel=priority=>({high:'High',medium:'Medium',low:'Low'}[priority]||'Normal');
  const taskOpen=task=>task.status!=='completed';
- const taskCode=()=>`EMP-${employee.id}`;
+ const taskCode=()=>employee.employee_code||`EMP/HACK/2806-${String(employee.id).padStart(3,'0')}`;
 
  function renderProfile(){
   const profileRows=[
