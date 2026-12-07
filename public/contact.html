@@ -272,7 +272,7 @@
               <label for="message-text">Your message *</label><small class="field-error" id="message-error">Please write a message.</small>
             </div>
             <button class="btn btn-primary submit" id="submit-button" type="submit">Send message <span aria-hidden="true">→</span></button>
-            <p class="form-error" id="form-error" role="alert" hidden></p>
+            <p class="form-error" id="form-error" data-lead-verification-status role="alert" hidden></p>
           </form>
           <div class="success" id="success-message" role="status" aria-live="polite" tabindex="-1" hidden>
             <span class="success-icon" aria-hidden="true">✓</span>
@@ -421,73 +421,14 @@
       hoursStatus.querySelector('b').textContent=isOpen?'Open now':'Closed now · We reply next working day';
 
       var form=document.getElementById('contact-form');
-      var submitButton=document.getElementById('submit-button');
       var formError=document.getElementById('form-error');
       var successMessage=document.getElementById('success-message');
-      function setInvalid(name,invalid){
-        var field=form.querySelector('[data-field="'+name+'"]');
-        var input=field.querySelector('input,textarea');
-        field.classList.toggle('invalid',invalid);
-        input.setAttribute('aria-invalid',String(invalid));
-        return input;
-      }
       form.querySelectorAll('.field input,.field textarea').forEach(function(input){
         input.addEventListener('input',function(){
           input.closest('.field').classList.remove('invalid');
           input.setAttribute('aria-invalid','false');
           formError.hidden=true;
         });
-      });
-      form.addEventListener('submit',async function(event){
-        event.preventDefault();
-        formError.hidden=true;
-        if(form.elements.website.value.trim())return;
-
-        var name=form.elements.name.value.trim();
-        var email=form.elements.email.value.trim();
-        var phone=form.elements.phone.value.trim();
-        var message=form.elements.message.value.trim();
-        var normalizedPhone=phone.replace(/[\s-]/g,'');
-        var phoneValid=!phone||/^(\+?91)?[6-9]\d{9}$/.test(normalizedPhone);
-        var valid={
-          name:name.length>0,
-          email:/^\S+@\S+\.\S+$/.test(email),
-          phone:phoneValid,
-          message:message.length>0
-        };
-        var firstInvalid=null;
-        Object.keys(valid).forEach(function(key){
-          var input=setInvalid(key,!valid[key]);
-          if(!valid[key]&&!firstInvalid)firstInvalid=input;
-        });
-        if(firstInvalid){firstInvalid.focus();return;}
-
-        submitButton.disabled=true;
-        submitButton.textContent='Sending…';
-        try{
-          var response=await fetch('/api/leads',{
-            method:'POST',
-            headers:{'Content-Type':'application/json'},
-            body:JSON.stringify({
-              name:name,
-              email:email,
-              phone:normalizedPhone,
-              interest:form.elements.subject.value.trim()||'General enquiry',
-              message:message
-            })
-          });
-          var result=await response.json();
-          if(!response.ok)throw new Error(result.error||'Unable to send your message. Please try again.');
-          form.hidden=true;
-          successMessage.hidden=false;
-          successMessage.focus();
-        }catch(error){
-          formError.textContent=error.message||'Unable to send your message. Please email info@hackademic.in or call +91 6396111576.';
-          formError.hidden=false;
-        }finally{
-          submitButton.disabled=false;
-          submitButton.innerHTML='Send message <span aria-hidden="true">→</span>';
-        }
       });
       document.getElementById('send-another').addEventListener('click',function(){
         form.reset();

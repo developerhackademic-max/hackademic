@@ -48,7 +48,10 @@ test('public lead forms load mandatory email verification', () => {
     const html = fs.readFileSync(path.join(publicDir, filename), 'utf8');
     assert.match(html, /data-lead-verification/, `${filename} marks its lead form`);
     assert.match(html, /src="\/lead-verification\.js"/, `${filename} loads email verification`);
+    assert.doesNotMatch(html, /fetch\s*\(\s*['"]\/api\/(?:leads|quotations)/, `${filename} uses the shared lead handler`);
   }
+  const quotationScript = fs.readFileSync(path.join(publicDir, 'quotation.js'), 'utf8');
+  assert.doesNotMatch(quotationScript, /fetch\s*\(\s*['"]\/api\/quotations/, 'quotation form uses shared verification');
 });
 
 test('legacy About URL redirects to the canonical page', () => {

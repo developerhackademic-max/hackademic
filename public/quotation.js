@@ -2,8 +2,6 @@
   const form = document.getElementById('quotation-form');
   if (!form) return;
 
-  const status = document.getElementById('form-status');
-  const submitButton = form.querySelector('button[type="submit"]');
   const wordFields = [...form.querySelectorAll('[data-word-limit]')];
 
   const wordCount = (value) => {
@@ -70,34 +68,4 @@
     });
   });
 
-  form.addEventListener('submit', async (event) => {
-    event.preventDefault();
-    status.textContent = '';
-    status.className = 'form-status';
-
-    for (const field of wordFields) updateWordCount(field);
-    if (!form.reportValidity()) return;
-
-    submitButton.disabled = true;
-    status.textContent = 'Sending your quotation request...';
-    try {
-      const response = await fetch('/api/quotations', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(Object.fromEntries(new FormData(form).entries()))
-      });
-      const result = await response.json();
-      if (!response.ok) throw new Error(result.error || 'Unable to submit your quotation request.');
-
-      form.reset();
-      wordFields.forEach(updateWordCount);
-      status.textContent = 'Thank you. Your quotation request has been received.';
-      status.classList.add('success');
-    } catch (error) {
-      status.textContent = error instanceof Error ? error.message : 'Unable to submit your quotation request.';
-      status.classList.add('error');
-    } finally {
-      submitButton.disabled = false;
-    }
-  });
 })();

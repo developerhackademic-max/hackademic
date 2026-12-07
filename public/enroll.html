@@ -83,7 +83,7 @@ input:focus,select:focus,textarea:focus{outline:3px solid rgba(20,183,247,.2);bo
 <section class="form-card" aria-labelledby="form-title">
 <h2 id="form-title">Course enrollment request</h2>
 <p>All fields marked required must be completed.</p>
-<form id="enroll-form" data-lead-verification>
+<form id="enroll-form" data-lead-verification data-lead-message-prefix="Course enrollment request.">
 <label for="enroll-name">Full name
 <input id="enroll-name" name="name" type="text" autocomplete="name" maxlength="100" required>
 </label>
@@ -107,7 +107,7 @@ input:focus,select:focus,textarea:focus{outline:3px solid rgba(20,183,247,.2);bo
 <textarea id="enroll-message" name="message" maxlength="1500" placeholder="Tell us anything you'd like our admissions team to know."></textarea>
 </label>
 <button class="submit" type="submit">Send enrollment request</button>
-<p class="status" id="enroll-status" role="status" aria-live="polite"></p>
+<p class="status" id="enroll-status" data-lead-verification-status role="status" aria-live="polite"></p>
 </form>
 </section>
 </main>
@@ -176,31 +176,6 @@ primaryNav.querySelectorAll('a').forEach(link=>link.addEventListener('click',()=
 const courseSelect=document.getElementById('enroll-course');
 const requestedCourse=new URLSearchParams(location.search).get('course');
 if(requestedCourse&&Array.from(courseSelect.options).some(option=>option.value===requestedCourse||option.text===requestedCourse))courseSelect.value=requestedCourse;
-const form=document.getElementById('enroll-form');
-const status=document.getElementById('enroll-status');
-form.addEventListener('submit',async event=>{
-  event.preventDefault();
-  const button=form.querySelector('button[type="submit"]');
-  const data=Object.fromEntries(new FormData(form).entries());
-  data.message=['Course enrollment request.',String(data.message||'').trim()].filter(Boolean).join(' ');
-  button.disabled=true;
-  button.textContent='Sending request…';
-  status.classList.remove('error');
-  status.textContent='Sending your request…';
-  try{
-    const response=await fetch('/api/leads',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)});
-    const result=await response.json();
-    if(!response.ok)throw new Error(result.error||'Unable to send your request. Please try again.');
-    form.reset();
-    status.textContent='Request received. Our admissions team will contact you to confirm the next steps.';
-  }catch(error){
-    status.classList.add('error');
-    status.textContent=error.message||'Unable to send your request. Please try again.';
-  }finally{
-    button.disabled=false;
-    button.textContent='Send enrollment request';
-  }
-});
 </script>
 <script defer src="/lead-verification.js"></script>
 </body>

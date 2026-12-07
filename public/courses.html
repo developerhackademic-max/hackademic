@@ -136,7 +136,7 @@
           <option>Master Program in Cyber Security</option>
         </select>
         <button class="btn btn-blue" type="submit">Submit Enquiry <span>→</span></button>
-        <p class="inquiry-status" id="course-inquiry-status" role="status" aria-live="polite"></p>
+        <p class="inquiry-status" id="course-inquiry-status" data-lead-verification-status role="status" aria-live="polite"></p>
       </form>
     </div>
   </div>
@@ -195,17 +195,6 @@
 const nav=document.getElementById('nav'),progress=document.getElementById('progress'),menu=document.querySelector('.menu-toggle'),links=document.getElementById('primary-nav');
 addEventListener('scroll',()=>{nav.classList.toggle('sm',scrollY>20);const h=document.documentElement;progress.style.transform=`scaleX(${scrollY/(h.scrollHeight-innerHeight||1)})`},{passive:true});
 menu.addEventListener('click',()=>{const open=links.classList.toggle('open');menu.setAttribute('aria-expanded',open)});
-const inquiryForm=document.getElementById('course-enquiry-form'),inquiryStatus=document.getElementById('course-inquiry-status');
-inquiryForm?.addEventListener('submit',async e=>{
-  e.preventDefault();
-  const data=Object.fromEntries(new FormData(inquiryForm).entries());
-  if(!/^[0-9]{10}$/.test(String(data.phone||''))){inquiryStatus.textContent='Please enter a valid 10-digit phone number.';return;}
-  inquiryStatus.textContent='Submitting...';
-  try{const response=await fetch('/api/leads',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)});
-    const result=await response.json();if(!response.ok)throw new Error(result.error||'Unable to submit enquiry');
-    inquiryForm.reset();inquiryStatus.textContent='Thank you! Your course enquiry has been received.';
-  }catch(error){inquiryStatus.textContent=error.message||'Unable to submit enquiry.'}
-});
 const observer=new IntersectionObserver(entries=>entries.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');observer.unobserve(e.target)}}),{threshold:.12});
 document.querySelectorAll('.reveal').forEach(el=>observer.observe(el));
 const track=document.querySelector('.course-track'),cards=[...document.querySelectorAll('.course-card')],dots=document.querySelector('.carousel-dots');

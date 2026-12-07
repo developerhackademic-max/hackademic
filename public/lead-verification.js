@@ -33,6 +33,7 @@
 
   function setStatus(flow, message, isError = false) {
     flow.status.textContent = message;
+    flow.status.hidden = false;
     flow.status.classList.toggle('error', isError);
   }
 
@@ -120,6 +121,10 @@
     if (!flow) {
       const payload = Object.fromEntries(new FormData(form).entries());
       payload.interest = String(payload.interest || payload.subject || 'General enquiry').trim();
+      const messagePrefix = form.dataset.leadMessagePrefix;
+      if (messagePrefix) {
+        payload.message = [messagePrefix, String(payload.message || '').trim()].filter(Boolean).join(' ');
+      }
       const phone = String(payload.phone || '').trim();
       const normalizedPhone = phone.replace(/[\s-]/g, '');
       const phoneValid = !phone || (form.id === 'contact-form'
