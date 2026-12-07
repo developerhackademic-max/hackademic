@@ -360,7 +360,9 @@ async function leave(){
    if(!window.confirm('Delete this leave request?'))return;
    deleteButton.disabled=true;
    try{
-    await api(`/api/manage/leave/${deleteButton.dataset.leaveDelete}`,'DELETE');
+    await api('/api/manage/update','POST',{
+     table:'leave_requests',id:deleteButton.dataset.leaveDelete,action:'delete'
+    });
     toast('Leave request deleted');
     await leave();
    }catch(error){toast(error.message);deleteButton.disabled=false}

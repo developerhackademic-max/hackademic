@@ -175,7 +175,7 @@ import { startIdleSession } from './idle-session.js';
     if(!button||!window.confirm('Delete this pending leave request?'))return;
     button.disabled=true;
     try{
-     await api(`/api/my/leave/${button.dataset.deleteLeave}`,'DELETE');
+     await api('/api/my/leave','POST',{id:button.dataset.deleteLeave,action:'delete'});
      showToast('Leave request deleted');
      await loadLeaveRequests();
     }catch(error){showToast(error.message);button.disabled=false}
