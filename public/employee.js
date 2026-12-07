@@ -169,7 +169,17 @@ import { startIdleSession } from './idle-session.js';
   try{
    const data=await api('/api/my/leave_requests');
    const statusLabel={pending:'Awaiting manager review',forwarded:'Forwarded to admin',approved:'Approved',rejected:'Rejected'};
-   container.innerHTML=data.items.length?data.items.map(item=>`<article class="task-card"><div class="task-card-head"><h3>${escapeHtml(item.from_date)} – ${escapeHtml(item.to_date)}</h3><span class="task-state">${escapeHtml(statusLabel[item.status]||item.status)}</span></div><p class="task-description">${escapeHtml(item.reason)}</p></article>`).join(''):'<div class="empty-state">You have not submitted any leave requests.</div>';
+   container.innerHTML=data.items.length?data.items.map(item=>`<article class="task-card"><div class="task-card-head"><h3>${escapeHtml(item.from_date)} – ${escapeHtml(item.to_date)}</h3><span class="task-state">${escapeHtml(statusLabel[item.status]||item.status)}</span></div><p class="task-description">${escapeHtml(item.reason)}</p>${item.status==='pending'?`<button class="button" type="button" data-delete-leave="${item.id}">Delete request</button>`:''}</article>`).join(''):'<div class="empty-state">You have not submitted any leave requests.</div>';
+   container.onclick=async event=>{
+    const button=event.target.closest('[data-delete-leave]');
+    if(!button||!window.confirm('Delete this pending leave request?'))return;
+    button.disabled=true;
+    try{
+     await api(`/api/my/leave/${button.dataset.deleteLeave}`,'DELETE');
+     showToast('Leave request deleted');
+     await loadLeaveRequests();
+    }catch(error){showToast(error.message);button.disabled=false}
+   };
   }catch(error){container.innerHTML=`<div class="empty-state">${escapeHtml(error.message)}</div>`}
  }
 

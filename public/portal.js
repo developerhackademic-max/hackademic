@@ -341,16 +341,31 @@ async function leave(){
   ?panel('Create leave request',`<form id="leaveForm"><label>Employee<select name="employee_id" required>${employeesData.items.map(employee=>`<option value="${employee.id}">${esc(employee.name)}</option>`).join('')}</select></label><label>From<input type="date" name="from_date" required></label><label>To<input type="date" name="to_date" required></label><label>Reason<textarea name="reason" maxlength="500" required></textarea></label><button class="primary">Submit</button></form>`)
   :'';
  const requestActions=request=>{
+  let actions='';
   if(isManager){
-   if(request.status==='pending')return `<button class="secondary" type="button" data-leave-action="forwarded" data-leave-id="${request.id}">Forward to Admin</button>`;
-   return request.status==='forwarded'?'<span class="muted">Awaiting admin decision</span>':'';
+   if(request.status==='pending')actions=`<button class="secondary" type="button" data-leave-action="forwarded" data-leave-id="${request.id}">Forward to Admin</button>`;
+   else if(request.status==='forwarded')actions='<span class="muted">Awaiting admin decision</span>';
+   return actions;
   }
-  if(request.status==='forwarded')return `<div class="btnline"><button class="action" type="button" data-leave-action="approved" data-leave-id="${request.id}">Approve</button><button class="secondary" type="button" data-leave-action="rejected" data-leave-id="${request.id}">Reject</button></div>`;
-  return request.status==='pending'?'<span class="muted">Awaiting manager review</span>':'';
+  if(request.status==='forwarded')actions=`<button class="action" type="button" data-leave-action="approved" data-leave-id="${request.id}">Approve</button><button class="secondary" type="button" data-leave-action="rejected" data-leave-id="${request.id}">Reject</button>`;
+  else if(request.status==='pending')actions='<span class="muted">Awaiting manager review</span>';
+  if(me.role==='admin')return `<div class="btnline">${actions}<button class="secondary" type="button" data-leave-delete="${request.id}">Delete request</button></div>`;
+  return actions;
  };
  html(createRequest+panel('Leave requests',table(requests.items,[['employee','Employee'],['from_date','From'],['to_date','To'],['reason','Reason'],['status','Status']],requestActions)));
  if(isManager)handleForm('leaveForm','/api/manage/leave',()=>show('leave'));
  $('#content').onclick=async event=>{
+  const deleteButton=event.target.closest('[data-leave-delete]');
+  if(deleteButton){
+   if(!window.confirm('Delete this leave request?'))return;
+   deleteButton.disabled=true;
+   try{
+    await api(`/api/manage/leave/${deleteButton.dataset.leaveDelete}`,'DELETE');
+    toast('Leave request deleted');
+    await leave();
+   }catch(error){toast(error.message);deleteButton.disabled=false}
+   return;
+  }
   const button=event.target.closest('[data-leave-action]');
   if(!button)return;
   button.disabled=true;

@@ -481,6 +481,26 @@ test('Firebase-backed website APIs work with Auth and Firestore emulators', {
     assert.equal(employeeLeaveRequests.response.status, 200);
     assert.equal(employeeLeaveRequests.data.items.length, 1);
     assert.equal(Number(employeeLeaveRequests.data.items[0].employee_id), employeeCreated.data.id);
+    const employeeDeleteLeave = await json('/api/my/leave', send(employeeAccount.headers, {
+      from_date: '2027-02-03', to_date: '2027-02-03', reason: 'Employee delete test'
+    }));
+    assert.equal(employeeDeleteLeave.response.status, 201);
+    const deleteOwnLeave = await json(`/api/my/leave/${employeeDeleteLeave.data.id}`, {
+      method: 'DELETE', headers: employeeAccount.headers
+    });
+    assert.equal(deleteOwnLeave.response.status, 200);
+    const adminDeleteLeave = await json('/api/my/leave', send(employeeAccount.headers, {
+      from_date: '2027-02-04', to_date: '2027-02-04', reason: 'Admin delete test'
+    }));
+    assert.equal(adminDeleteLeave.response.status, 201);
+    const deniedManagerLeaveDelete = await json(`/api/manage/leave/${adminDeleteLeave.data.id}`, {
+      method: 'DELETE', headers: manager.headers
+    });
+    assert.equal(deniedManagerLeaveDelete.response.status, 403);
+    const adminDeletesPendingLeave = await json(`/api/manage/leave/${adminDeleteLeave.data.id}`, {
+      method: 'DELETE', headers: admin.headers
+    });
+    assert.equal(adminDeletesPendingLeave.response.status, 200);
     const deniedManagerDecision = await json('/api/manage/update', send(manager.headers, {
       table: 'leave_requests', id: leaveRequest.data.id, status: 'approved'
     }));
@@ -505,6 +525,18 @@ test('Firebase-backed website APIs work with Auth and Firestore emulators', {
       headers: employeeAccount.headers
     });
     assert.equal(finalLeaveRequests.data.items[0].status, 'approved');
+    const deniedEmployeeApprovedDelete = await json(`/api/my/leave/${leaveRequest.data.id}`, {
+      method: 'DELETE', headers: employeeAccount.headers
+    });
+    assert.equal(deniedEmployeeApprovedDelete.response.status, 409);
+    const adminDeletesApprovedLeave = await json(`/api/manage/leave/${leaveRequest.data.id}`, {
+      method: 'DELETE', headers: admin.headers
+    });
+    assert.equal(adminDeletesApprovedLeave.response.status, 200);
+    const deletedLeaveRequests = await json('/api/my/leave_requests', {
+      headers: employeeAccount.headers
+    });
+    assert.equal(deletedLeaveRequests.data.items.length, 0);
 
     const seo = await json('/api/manage/seo', { headers: admin.headers });
     assert.equal(seo.response.status, 200);
