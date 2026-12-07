@@ -18,6 +18,11 @@
     return form.querySelector('button[type="submit"],button:not([type]),input[type="submit"]');
   }
 
+  function insertBeforeSubmit(form, element, button) {
+    const target = button && (button.closest('.form-actions') || button);
+    (target ? target.parentNode : form).insertBefore(element, target);
+  }
+
   function statusElement(form, button) {
     let status = form.querySelector('[data-lead-verification-status]');
     if (!status) {
@@ -26,7 +31,7 @@
       status.setAttribute('role', 'status');
       status.setAttribute('aria-live', 'polite');
       status.dataset.leadVerificationStatus = '';
-      form.insertBefore(status, button);
+      insertBeforeSubmit(form, status, button);
     }
     return status;
   }
@@ -85,7 +90,7 @@
         resend.addEventListener('click', () => requestCode(form, flow));
         actions.append(resend);
         label.append(actions);
-        form.insertBefore(label, flow.button);
+        insertBeforeSubmit(form, label, flow.button);
         flow.otpField = label;
         flow.otpInput = input;
         flow.resendButton = resend;
