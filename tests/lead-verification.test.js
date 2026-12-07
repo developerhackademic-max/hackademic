@@ -63,12 +63,18 @@ test('enquiries require a delivered email code and a code can create only one le
   const previousFetch = global.fetch;
   const secret = 'test-secret-with-more-than-thirty-two-characters';
   let sentCode = '';
+  let sentFrom = '';
+  let sentHtml = '';
+  let sentText = '';
   let sends = 0;
   global.fetch = async (url, options) => {
     assert.equal(url, 'https://api.resend.com/emails');
     assert.match(options.headers.Authorization, /^Bearer test-resend-key$/);
     const message = JSON.parse(options.body);
     sentCode = message.text.match(/\b\d{6}\b/)[0];
+    sentFrom = message.from;
+    sentHtml = message.html;
+    sentText = message.text;
     sends++;
     return new Response('{}', { status: 200 });
   };
@@ -83,9 +89,18 @@ test('enquiries require a delivered email code and a code can create only one le
       headers: { 'x-forwarded-for': '192.0.2.10' },
       socket: { remoteAddress: '127.0.0.1' }
     };
-    const sent = await sendLeadCode(firestore, request, { email: 'person@example.test' }, env);
+    const sent = await sendLeadCode(firestore, request, {
+      email: 'person@example.test', name: 'Ari <Admin> & Team'
+    }, env);
     assert.equal(sends, 1);
+    assert.equal(sentFrom, 'Hackademic <no-reply@hackademic.in>');
     assert.match(sent.verification_id, /^[0-9a-f]{64}$/);
+    assert.match(sentHtml, /Hi Ari &lt;Admin&gt; &amp; Team, verify your email/);
+    assert.match(sentHtml, new RegExp(`>${sentCode}<\\/div>`));
+    assert.match(sentHtml, /assets\/hackademic-full-logo\.png/);
+    assert.match(sentText, /Hi Ari <Admin> & Team/);
+    assert.match(sentText, /please do not reply/i);
+    assert.match(sentHtml, /Please do not reply to this message/);
 
     const challengeRef = firestore.collection('lead_email_verifications').doc(sent.verification_id);
     const challenge = await challengeRef.get();

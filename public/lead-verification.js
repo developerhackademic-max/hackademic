@@ -57,7 +57,7 @@
       const response = await fetch('/api/leads/otp', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email: flow.payload.email })
+        body: JSON.stringify({ email: flow.payload.email, name: flow.payload.name })
       });
       const result = await readJsonResponse(response, 'Unable to send the verification code.');
       flow.verificationId = result.verification_id;
