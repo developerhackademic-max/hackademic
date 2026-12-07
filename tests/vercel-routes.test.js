@@ -6,11 +6,16 @@ const fs = require('node:fs');
 const path = require('node:path');
 const api = require('../api/[...path].js');
 const employeeLoginApi = require('../api/employee/login.js');
+const leadOtpApi = require('../api/leads/otp.js');
 const page = require('../api/page.js');
 const routeHtmlThroughSeo = require('../proxy');
 
 test('employee login has an explicit serverless API route', () => {
   assert.equal(employeeLoginApi, api);
+});
+
+test('lead OTP has an explicit serverless API route', () => {
+  assert.equal(leadOtpApi, api);
 });
 
 test('cyber security course keyword appears only in homepage and courses footers', () => {

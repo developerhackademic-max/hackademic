@@ -36,6 +36,17 @@
     flow.status.classList.toggle('error', isError);
   }
 
+  async function readJsonResponse(response, fallback) {
+    let result;
+    try {
+      result = await response.json();
+    } catch {
+      throw new Error(`The enquiry service returned an invalid response (HTTP ${response.status}). Please try again later.`);
+    }
+    if (!response.ok) throw new Error(result.error || fallback);
+    return result;
+  }
+
   async function requestCode(form, flow) {
     if (flow.busy) return;
     flow.busy = true;
@@ -47,8 +58,7 @@
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ email: flow.payload.email })
       });
-      const result = await response.json();
-      if (!response.ok) throw new Error(result.error || 'Unable to send the verification code.');
+      const result = await readJsonResponse(response, 'Unable to send the verification code.');
       flow.verificationId = result.verification_id;
       if (!flow.otpField) {
         const label = document.createElement('label');
@@ -155,8 +165,7 @@
           verification_code: flow.otpInput.value.trim()
         })
       });
-      const result = await response.json();
-      if (!response.ok) throw new Error(result.error || 'Unable to verify your email.');
+      const result = await readJsonResponse(response, 'Unable to verify your email.');
 
       const contactSuccess = form.id === 'contact-form' && document.getElementById('success-message');
       if (contactSuccess) {
